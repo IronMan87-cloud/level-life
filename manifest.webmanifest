@@ -1,13 +1,13 @@
 {
-  "name": "LEVEL — личная система роста",
+  "name": "LEVEL — личная RPG",
   "short_name": "LEVEL",
   "description": "Твои цели, планы и развитие навыков.",
   "lang": "ru",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#091525",
-  "theme_color": "#091525",
+  "background_color": "#0e0e16",
+  "theme_color": "#0e0e16",
   "icons": [
     {
       "src": "./icon.svg",

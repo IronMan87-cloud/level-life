@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#091525"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="LEVEL — личная RPG-система целей, действий и роста."><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon.svg"><title>LEVEL — личная RPG</title>
+<meta name="theme-color" content="#0e0e16"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="LEVEL — личная RPG-система целей, действий и роста."><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg"><link rel="apple-touch-icon" href="./icon.svg"><title>LEVEL — личная RPG</title>
 <style>
 :root{
   color-scheme:dark;
@@ -247,39 +247,53 @@ textarea.field{min-height:70px;resize:vertical}
 .btn:focus-visible,.check:focus-visible{outline-offset:3px}
 /* Goal autopilot and calmer information architecture */
 .goal-step{display:grid;grid-template-columns:24px minmax(0,1fr);gap:9px;align-items:start;padding:10px 0;border-top:1px solid #d9edff10}.goal-step-main{min-width:0}.goal-step-title{font-size:12px;font-weight:750;line-height:1.45}.goal-step-detail,.goal-step-proof,.goal-step-task{font-size:10px;color:var(--muted);line-height:1.5;margin-top:4px}.goal-step-task{color:#b9e5fa}.autoprofile-chip{display:inline-block;padding:4px 8px;margin:5px 5px 0 0;border-radius:8px;background:#1a3550;color:#c2dced;font-size:10px}.tool-fold{margin-top:18px;border:1px solid var(--line);border-radius:16px;background:#0e1d30;overflow:hidden}.tool-fold summary{padding:15px 17px;cursor:pointer;font-weight:750;font-size:13px;color:var(--accent);list-style:none}.tool-fold summary::-webkit-details-marker{display:none}.tool-fold summary:after{content:'＋';float:right;color:var(--muted)}.tool-fold[open] summary:after{content:'−'}.tool-fold-inner{padding:0 14px 14px}.tool-fold-inner>.section:first-child{margin-top:8px}
-</style><link rel="stylesheet" href="./level-mobile.css"></head><body><div class="app">
-<header class="top"><div class="brand"><div class="mark">L</div>LEVEL</div><div class="date" id="today"></div><div class="profile"><div class="avatar">Я</div><span>Мой путь</span></div></header>
+</style>
+<link rel="stylesheet" href="./level-mobile.css">
+<link rel="stylesheet" href="./journey.css">
+</head>
+<body>
+<div class="app">
+<header class="mast">
+ <button class="wordmark" onclick="showPage('home')" aria-label="LEVEL — на главную"><img src="./icon.svg" width="36" height="36" alt="">LEVEL</button>
+ <nav class="nav" aria-label="Основная навигация">
+  <button class="active" aria-current="page" data-page="home" onclick="showPage('home')"><i data-icon="home"></i>Сегодня</button>
+  <button data-page="quests" onclick="showPage('quests')"><i data-icon="swords"></i>Квесты</button>
+  <button data-page="goals" onclick="showPage('goals')"><i data-icon="target"></i>Цели</button>
+  <button data-page="character" onclick="showPage('character')"><i data-icon="user"></i>Персонаж</button>
+  <button data-page="more" onclick="showPage('more')"><i data-icon="grid"></i>Ещё</button>
+ </nav>
+ <div class="utilities">
+  <button class="icon-btn" id="soundQuick" aria-label="Звук наград" title="Звук наград" onclick="toggleRewardSound()"></button>
+  <button class="icon-btn" aria-label="Настройки" title="Настройки" onclick="showPage('settings')"><i data-icon="settings"></i></button>
+ </div>
+</header>
 <main>
+<div id="deviceNotice" role="status" hidden></div>
 <section class="page active" id="page-home">
-<div class="today-hero">
-  <div class="today-summary">
-    <h1>Сегодня</h1>
-    <p id="focusSub" class="sub"></p>
-    <progress id="dayProgress" aria-label="Выполненные квесты за день" max="1" value="0"></progress>
-    <div class="today-metrics">
-      <div><strong id="statTasks">0/0</strong><span>Квесты</span></div>
-      <div><strong id="dayXP">0</strong><span>XP за день</span></div>
-      <div><strong id="statStreak">0</strong><span>Дней подряд</span></div>
-    </div>
+ <div class="player-banner">
+  <div class="player-info">
+   <div class="player-badge"><i data-icon="level"></i> Уровень <span id="heroLevel">1</span></div>
+   <div class="player-name"><span id="heroName">Странник</span><button class="icon-btn" onclick="Journey.rename()" aria-label="Изменить имя" title="Изменить имя"><i data-icon="pencil"></i></button></div>
+   <div class="level-xp"><span>Опыт</span><span id="xpLabel"></span></div>
+   <div class="progress xp-meter"><span id="heroProgress"></span></div>
+   <div class="player-stats">
+    <span><i class="sprite flame"></i><b id="statStreak"></b> <span id="streakText"></span></span>
+    <span><i class="sprite crystal"></i><b>+<span id="dayXP"></span> XP</b> сегодня</span>
+   </div>
   </div>
-  <div class="today-level">
-    <div class="levelrow"><div class="level" id="heroLevel">1 <small>LVL</small></div><span id="xpLabel">0 / 100 XP</span></div>
-    <div class="progress" aria-hidden="true"><span id="heroProgress"></span></div>
-    <p class="muted" id="rankLabel"></p>
-    <div class="today-actions">
-      <button class="btn primary" onclick="openModal('task')">＋ Квест</button>
-      <button class="btn" onclick="showPage('habits')">Отметить привычку</button>
-    </div>
-  </div>
-</div>
-<div class="section"><h2>Приоритетные квесты</h2><button class="link" onclick="showPage('quests')">Все квесты →</button></div>
-<div class="panel" id="homeTasks"></div>
-<div class="section"><h2>Долгосрочные ориентиры</h2></div><div class="panel" id="homeGoals"></div>
-<div class="section"><h2>Твой профиль и курс</h2></div><div class="grid2"><div class="panel" id="homeProfile"><div class="empty">Профиль собирается из твоих целей, навыков и предпочтений.</div></div><div class="panel"><h3>Ближайшие действия к большим целям</h3><div id="homeNextSteps"></div></div></div><div class="section"><h2>Последние достижения</h2><button class="link" onclick="showPage('character')">Персонаж →</button></div><div class="panel today-achievements" id="homeAchievements"></div><div class="panel" id="homeProof"><div class="empty">Твои подтверждённые результаты появятся здесь.</div></div>
+ </div>
+ <div id="adventure"></div>
 </section>
-<section class="page" id="page-quests"><div class="section"><h2>Квесты и план дня</h2><button class="btn primary" onclick="openModal('task')">＋ Квест</button></div><p class="sub">Сложность сбалансирована. Старайся выбирать 1–3 главных результата на день.</p><div class="panel" style="margin-top:14px"><div id="allTasks"></div></div></section>
-<section class="page" id="page-goals"><div class="section"><h2>Большие цели</h2><button class="btn primary" onclick="openModal('goal')">＋ Цель</button></div><p class="sub">Разбей большую цель на этапы и двигайся по одному следующему шагу.</p><div class="cards" id="goalCards" style="margin-top:14px"></div></section>
-<section class="page" id="page-character"><div class="section"><h2>Персонаж и навыки</h2><button class="btn primary" onclick="openModal('skill')">＋ Навык</button></div><div class="character-showcase"><div class="character-orb" id="charAvatar">✦</div><div class="character-meta"><div class="eyebrow">Твой персонаж</div><div class="big" id="charLevel">Уровень 1</div><p class="sub" id="charRank">Новичок · начало пути</p><div class="character-progress"><div class="progress"><span id="charProgress" style="width:0"></span></div></div><p class="sub" id="charProgressLabel">0 / 100 XP до следующего уровня</p></div></div><div class="stats" style="margin:0 0 13px"><div class="stat"><label>Всего XP</label><strong id="totalXP">0</strong></div><div class="stat"><label>Подтверждено испытаний</label><strong id="approvedCount">0</strong></div></div><div class="section"><h2>Дерево навыков</h2></div><div class="cards" id="skillCards"></div><div class="section"><h2>Достижения</h2></div><div class="cards" id="achievementCards"></div></section>
+<section class="page" id="page-quests">
+ <div class="section title-row"><h1>Квесты</h1><button class="btn primary" onclick="openModal('task')"><i data-icon="plus"></i>Новый квест</button></div>
+ <div id="allTasks"></div>
+</section>
+<section class="page" id="page-goals">
+ <div class="section title-row"><h1>Мои цели</h1><button class="btn primary" onclick="Journey.newGoal()"><i data-icon="plus"></i>Создать цель</button></div>
+ <div id="goalCards"></div>
+ <button class="link" onclick="openModal('goal')">Создать цель с разными этапами</button>
+</section>
+<section class="page" id="page-character"><div class="section"><h2>Персонаж и навыки</h2><button class="btn primary" onclick="openModal('skill')">＋ Навык</button></div><div class="character-showcase"><div class="character-orb" id="charAvatar">✦</div><div class="character-meta"><div class="eyebrow">Твой персонаж</div><div class="big" id="charLevel">Уровень 1</div><p class="sub" id="charRank">Новичок · начало пути</p><div class="character-progress"><div class="progress"><span id="charProgress" style="width:0"></span></div></div><p class="sub" id="charProgressLabel">0 / 100 XP до следующего уровня</p></div></div><div class="stats" style="margin:0 0 13px;grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><label>Всего XP</label><strong id="totalXP">0</strong></div><div class="stat"><label>Подтверждено испытаний</label><strong id="approvedCount">0</strong></div></div><div class="section"><h2>Дерево навыков</h2></div><div class="cards" id="skillCards"></div><div class="section"><h2>Достижения</h2></div><div class="cards" id="achievementCards"></div></section>
 <section class="page" id="page-habits"><div class="section"><h2>Привычки и дисциплина</h2><div class="toolbar"><button class="btn" onclick="showPage('health')">Здоровье</button><button class="btn primary" onclick="openModal('habit')">＋ Привычка</button></div></div><p class="sub">Отмечай выполнение каждый день. Пропуск сбрасывает серию, но не отнимает заработанный опыт.</p><div class="panel" style="margin-top:14px" id="habitList"></div></section>
 <section class="page" id="page-projects"><div class="section"><h2>Проекты</h2><button class="btn primary" onclick="openModal('project')">＋ Проект</button></div><p class="sub">Превращай навыки и идеи в законченные результаты.</p><div class="cards" id="projectCards" style="margin-top:14px"></div></section>
 <section class="page" id="page-health"><div class="section"><h2>Здоровье и питание</h2><button class="btn" onclick="openModal('healthProfile')">Параметры</button></div><p class="sub">Отслеживай самочувствие, вес и регулярность питания — без гонки за цифрами.</p><div class="healthgrid"><div class="healthmetric"><label>Рост</label><strong id="healthHeight">185</strong><small>см</small></div><div class="healthmetric"><label>Вес</label><strong id="healthWeight">70</strong><small>кг</small></div><div class="healthmetric"><label>ИМТ</label><strong id="healthBmi">20,5</strong><small id="healthBmiLabel">ориентир</small></div></div><div class="panel"><div class="itemtop"><div><h3>Показатели тела</h3><p>Записывай вес в похожих условиях, например утром. Смотри на тенденцию, а не на разовые колебания.</p></div><button class="link" onclick="openModal('weight')">＋ Вес</button></div><div id="weightHistory" class="empty">История измерений появится после первой записи.</div><div class="healthnote">ИМТ — грубый ориентир для взрослых, а не диагноз и не оценка физической формы. Он не учитывает состав тела и индивидуальные особенности.</div></div><div class="section"><h2>Питание сегодня</h2><button class="btn primary" onclick="openModal('meal')">＋ Приём пищи</button></div><div class="stats"><div class="stat"><label>Приёмов пищи</label><strong id="mealCount">0</strong></div><div class="stat"><label>Последний приём</label><strong id="lastMeal" style="font-size:15px">—</strong></div><div class="stat"><label>Дней с записями</label><strong id="mealDays">0</strong></div><div class="stat"><label>Записей всего</label><strong id="mealTotal">0</strong></div></div><div class="panel"><h3>Дневник питания</h3><div id="mealList" class="empty">Добавь первый приём пищи — можно просто написать, что съел.</div></div></section><section class="page" id="page-finance"><div class="section"><h2>Финансы</h2><div class="toolbar"><button class="btn" onclick="showPage('health')">Здоровье</button><button class="btn primary" onclick="openModal('transaction')">＋ Запись</button></div></div><div class="moneyhero"><div class="eyebrow">Текущий баланс</div><div class="big" id="balance">0 ₽</div><p class="sub">Фиксируй реальные поступления и расходы.</p></div><div class="stats"><div class="stat"><label>Доходы</label><strong id="income">0 ₽</strong></div><div class="stat"><label>Расходы</label><strong id="expense">0 ₽</strong></div><div class="stat"><label>Чистый итог</label><strong id="net">0 ₽</strong></div><div class="stat"><label>Записей</label><strong id="transactions">0</strong></div></div><div class="panel" style="margin-bottom:12px"><h3>Недельный бюджет</h3><div class="moneyrow"><span>Всего</span><strong>3 500 ₽</strong></div><div class="moneyrow"><span>Транспорт</span><strong>500 ₽</strong></div><div class="moneyrow"><span>Еда</span><strong>2 100 ₽</strong></div><div class="moneyrow"><span>Резерв</span><strong>900 ₽</strong></div><p class="muted" style="font-size:11px">Возврат 15 000 ₽ учитывается только после фактического поступления.</p></div><div class="panel"><h3>История операций</h3><div id="moneyList" class="empty">Пока нет записей.</div></div></section>
@@ -367,23 +381,55 @@ textarea.field{min-height:70px;resize:vertical}
 <p class="muted" style="font-size:11px;margin-top:14px">В облако отправляется весь снимок LEVEL, включая финансы, здоровье, питание, цели, квесты, навыки, привычки, проекты и доказательства. Не подключай синхронизацию на чужом устройстве. Локальная работа и резервный экспорт сохраняются; при отсутствии интернета изменения отправятся позже.</p>
 <div class="toolbar" style="margin-top:15px"><button class="btn" onclick="exportData()">Экспорт резервной копии</button><label class="btn" style="margin:0">Импорт<input type="file" accept="application/json" onchange="importData(event)" hidden></label></div>
 <p class="muted" style="font-size:11px">Резервную копию всё равно полезно периодически сохранять отдельно.</p>
-</div><div class="panel" style="margin-top:12px"><h3>Обратная связь</h3><button class="btn" id="soundToggle" aria-pressed="false" onclick="toggleRewardSound()">Звук наград</button></div><div class="panel" style="margin-top:12px"><h3>Пауза / восстановление</h3><p class="sub">Если болезнь или объективные обстоятельства мешают выполнять план, включи паузу. Уже заработанный XP не уменьшается.</p><button class="btn" id="pauseBtn" onclick="togglePause()">Включить паузу на сегодня</button></div><div class="panel" style="margin-top:12px"><h3>Сброс</h3><p class="sub">Удалит все данные LEVEL на этом устройстве.</p><button class="btn danger" onclick="resetData()">Удалить мои данные</button></div><p class="muted" style="font-size:11px;margin-top:15px">LEVEL 4.0</p></section>
+</div><div class="panel" style="margin-top:12px"><h3>Обратная связь</h3><button class="btn" id="soundToggle" aria-pressed="false" onclick="toggleRewardSound()">Звук наград</button></div><div class="panel" style="margin-top:12px"><h3>Пауза / восстановление</h3><p class="sub">Если болезнь или объективные обстоятельства мешают выполнять план, включи паузу. Уже заработанный XP не уменьшается.</p><button class="btn" id="pauseBtn" onclick="togglePause()">Включить паузу на сегодня</button></div><div class="panel" style="margin-top:12px"><h3>Сброс</h3><p class="sub">Удалит все данные LEVEL на этом устройстве.</p><button class="btn danger" onclick="resetData()">Удалить мои данные</button></div><p class="muted" style="font-size:11px;margin-top:15px">LEVEL 4.1</p></section>
 </main></div>
-<nav class="nav" aria-label="Основная навигация">
-<button class="active" aria-current="page" data-page="home" onclick="showPage('home')"><span class="ico" aria-hidden="true">⌂</span>Сегодня</button>
-<button data-page="quests" onclick="showPage('quests')"><span class="ico" aria-hidden="true">☷</span>Квесты</button>
-<button data-page="character" onclick="showPage('character')"><span class="ico" aria-hidden="true">✳</span>Персонаж</button>
-<button data-page="more" onclick="showPage('more')"><span class="ico" aria-hidden="true">•••</span>Ещё</button>
-</nav>
 <div class="modalback" id="modalBack" onclick="if(event.target===this)closeModal()"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modalhead"><h2 id="modalTitle">Новая запись</h2><button class="close" aria-label="Закрыть" onclick="closeModal()">×</button></div><div id="modalBody"></div></div></div>
 <div class="toast" id="toast" role="status" aria-atomic="true"></div><div class="reward-note" id="rewardNote" role="status" aria-atomic="true"></div>
-<script id="supabaseLibrary" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
+<script src="./daily.js"></script>
+<script src="./level-autopilot.js"></script>
+<script src="./journey.js"></script>
 <script>
 const KEY='level-life-v1';
-const HAD_LOCAL_DATA_AT_BOOT=!!localStorage.getItem(KEY);
-const fresh=()=>({tasks:[],goals:[],skills:[],projects:[],transactions:[],proofs:[],habits:[],health:{heightCm:185,weightKg:70,meals:[],weightLogs:[]},pauseDates:[],lastActive:null,streak:0});
+const fresh=()=>({starterApplied:true,tasks:[],goals:[],skills:[],projects:[],transactions:[],proofs:[],habits:[],health:{heightCm:185,weightKg:70,meals:[],weightLogs:[]},pauseDates:[],lastActive:null,streak:0,activityXP:0});
+let savedRaw, storageError='';
 let db=load();
-function load(){try{let x=JSON.parse(localStorage.getItem(KEY)||'{}');if(x.activityXP===undefined)x.activityXP=(x.tasks||[]).filter(t=>t.done).length*10;return {...fresh(),...x,tasks:(x.tasks||[]).map(t=>({...t,rewarded:!!(t.rewarded||t.done)})),goals:(x.goals||[]).map(g=>({...g,milestones:g.milestones||[]})),proofs:(x.proofs||[]).map(p=>({...p,status:p.status||'approved'})),habits:(x.habits||[]).map(habit=>({...habit,xpDates:earnedHabitDates(habit)})),health:{heightCm:185,weightKg:70,meals:[],weightLogs:[],...(x.health||{})}}}catch(e){return fresh()}}
+const HAD_LOCAL_DATA_AT_BOOT=savedRaw!==null;
+function load(){
+ try{
+  savedRaw=localStorage.getItem(KEY);
+  const next=savedRaw===null?fresh():normalizeCloudPayload(JSON.parse(savedRaw));
+  storageError='';
+  return next;
+ }catch(error){
+  storageError='Не удалось прочитать сохранение. Запись отключена, исходные данные сохранены. Проверь доступ к хранилищу и обнови страницу.';
+  return fresh();
+ }
+}
+function reloadSnapshot(){
+ db=load();
+ ensureDailyTasks();
+ refreshAchievements();
+ resetRewardBaseline();
+ render();
+}
+function staleSnapshot(){
+ try{return savedRaw!==localStorage.getItem(KEY)}catch{return true}
+}
+// Re-read inside the per-origin lock, before checking the reward or creating today's task.
+function withLatest(action){
+ const run=()=>{
+  if(staleSnapshot())reloadSnapshot();
+  if(storageError){toast(storageError);return false}
+  return action();
+ };
+ return navigator.locks?navigator.locks.request(KEY,run):run();
+}
+function persist(snapshot){
+ if(storageError||staleSnapshot())throw new Error('stale or unreadable snapshot');
+ const raw=JSON.stringify(snapshot);
+ localStorage.setItem(KEY,raw);
+ savedRaw=raw;
+}
 let userEditedSinceBoot=false;
 let lastSavedXP=Number(db.activityXP)||0;
 let knownAchievements=new Set((db.achievements||[]).map(a=>a.key));
@@ -391,81 +437,28 @@ function save({silent=false}={}){
  refreshAchievements();
  const xp=Number(db.activityXP)||0;
  const unlocked=db.achievements.filter(a=>!knownAchievements.has(a.key));
- try{localStorage.setItem(KEY,JSON.stringify(db))}
- catch(error){console.error('LEVEL save failed',error);toast('Не удалось сохранить данные на устройстве');return false}
+ // The snapshot and sync metadata are stored separately. A failed metadata
+ // write must never make this new local version look synchronized.
+ db.levelRevision=id();
+ try{persist(db)}
+ catch(error){
+  const stale=staleSnapshot();
+  reloadSnapshot();
+  toast(storageError||(stale?'Данные изменились в другой вкладке. Повтори действие.':'Не удалось сохранить на устройстве. Проверь свободное место и повтори.'));
+  return false;
+ }
  const level=Math.floor(xp/100)+1,levelUp=level>Math.floor(lastSavedXP/100)+1;
  const gained=xp-lastSavedXP;
  resetRewardBaseline();
  markLocalChange();render();
  const message=[gained>0?'+'+gained+' XP':'',levelUp?'Уровень '+level:'',...unlocked.map(a=>'✦ '+a.title)].filter(Boolean).join(' · ');
- if(!silent){userEditedSinceBoot=true;if(message)showReward(message)}
+ if(!silent){userEditedSinceBoot=true;if(message)showReward(message,levelUp)}
  return true;
 }
 function resetRewardBaseline(){
  lastSavedXP=Number(db.activityXP)||0;
  knownAchievements=new Set((db.achievements||[]).map(a=>a.key));
 }
-function seedStarter(){
- if(db.starterApplied)return;
- const d=today();
- const add=(title,time,priority='Обычный',date=d)=>({id:id(),title,date,time,priority,done:false,rewarded:false});
- db.tasks=[...db.tasks,
- add('Утренняя тренировка — 25 минут','07:00','Главный результат'),
- add('Обучение — 25 минут и записать 5 выводов','07:30','Главный результат'),
- add('Перед выходом: проверить документы и материалы для ГИБДД','08:15','Высокий'),
- add('Передать видео и материалы по ДТП в ГИБДД','','Главный результат'),
- add('Разобраться с вопросом университета','','Главный результат'),
- add('Проверить возврат 15 000 ₽; учитывать деньги только после фактического поступления','','Главный результат'),
- add('Проверить ответ по вакансии поддержки PlayStation','','Высокий'),
- add('Если ответа нет — отправить 2 отклика на удалённые вакансии','','Высокий'),
- add('Предпринимательство — 30 минут работы над идеей заработка / своим проектом','19:00','Главный результат'),
- add('Закрыть одну отложенную задачу','20:00'),
- add('Составить план на завтра','20:30')
- ];
- db.goals=[...db.goals,
- {id:id(),title:'Выйти на стабильный доход 150 000 ₽ в месяц',desc:'Ближайшая финансовая цель. Приоритет — удалённая работа и собственные проекты.',date:'',progress:0,milestones:[{id:id(),title:'Получить стабильный источник дохода',done:false},{id:id(),title:'Закрепить доход на уровне 150 000 ₽/мес.',done:false}]},
- {id:id(),title:'Создать систему дохода 300 000 ₽ в месяц',desc:'Долгосрочная финансовая свобода: несколько устойчивых источников дохода.',date:'',progress:0,milestones:[{id:id(),title:'Найти работающую бизнес-модель',done:false},{id:id(),title:'Подтвердить спрос первыми продажами',done:false},{id:id(),title:'Довести чистый доход до 300 000 ₽/мес.',done:false}]},
- {id:id(),title:'Развить Jarvis в автономного предпринимательского агента',desc:'Исследование рынков, поиск возможностей, создание продуктов и продажи. Экономическая окупаемость до масштабирования; никаких реальных трат и сделок без подтверждения.',date:'',progress:0,milestones:[{id:id(),title:'Закончить безопасную архитектуру и Approval Manager',done:false},{id:id(),title:'Запустить автоматический дневник и Life System',done:false},{id:id(),title:'Научить исследовать спрос и конкурентов',done:false},{id:id(),title:'Создать первый продукт и найти покупателей',done:false},{id:id(),title:'Подтвердить положительную экономику проекта',done:false}]},
- {id:id(),title:'Улучшить качество жизни',desc:'Более просторная двухкомнатная квартира, кот, путешествия и комфортный автомобиль.',date:'',progress:0,milestones:[{id:id(),title:'Сформировать финансовую подушку',done:false},{id:id(),title:'Подготовить переезд в двухкомнатную квартиру',done:false},{id:id(),title:'Запланировать путешествие и завести кота',done:false},{id:id(),title:'Накопить на Lancer X рестайлинг',done:false}]},
- {id:id(),title:'Закрыть долги и укрепить финансовую устойчивость',desc:'Сначала закрыть обязательства, затем резерв и накопления.',date:'',progress:0,milestones:[{id:id(),title:'Составить полный список обязательств',done:false},{id:id(),title:'Погасить долги',done:false},{id:id(),title:'Создать резерв на несколько месяцев',done:false}]}
- ];
- db.skills=[...db.skills,
- {id:id(),title:'Продажи и переговоры',cat:'Карьера',baseline:'Ориентир: улучшать конверсию сделок; подтверждать реальными результатами',xp:0},
- {id:id(),title:'Предпринимательство',cat:'Финансы',baseline:'Запуск продукта и подтверждённые продажи',xp:0},
- {id:id(),title:'Аналитика и исследование рынка',cat:'Интеллект',baseline:'Качественные исследования с выводами и проверкой гипотез',xp:0},
- {id:id(),title:'Разработка и Jarvis',cat:'Технологии',baseline:'Работающие функции, тесты и измеримый результат',xp:0},
- {id:id(),title:'Английский язык',cat:'Коммуникация',baseline:'Тесты и практические задачи',xp:0},
- {id:id(),title:'Физическая форма',cat:'Физическая форма',baseline:'Силовые показатели и время на дистанции',xp:0},
- {id:id(),title:'Дисциплина и управление временем',cat:'Другое',baseline:'Выполнение плана и стабильность',xp:0},
- {id:id(),title:'Финансовая грамотность',cat:'Финансы',baseline:'Бюджет, учёт и чистый финансовый результат',xp:0}
- ];
- db.projects=[...db.projects,
- {id:id(),title:'Jarvis — автономный агент',desc:'Безопасная инфраструктура, память, компьютерные действия через разрешения, исследования и бизнес-задачи.',goal:db.goals.find(g=>g.title==='Развить Jarvis в автономного предпринимательского агента')?.id||'',done:false},
- {id:id(),title:'Поиск стабильного удалённого дохода',desc:'Поддержка PlayStation как проверяемая возможность; альтернативно — 2 отклика на подходящие удалённые вакансии.',goal:db.goals.find(g=>g.title==='Выйти на стабильный доход 150 000 ₽ в месяц')?.id||'',done:false},
- {id:id(),title:'Собственный интернет-продукт',desc:'Выбрать проблему, проверить спрос, собрать MVP, найти покупателей и первые продажи.',goal:db.goals.find(g=>g.title==='Создать систему дохода 300 000 ₽ в месяц')?.id||'',done:false},
- {id:id(),title:'LEVEL — личная RPG-система',desc:'Планирование, доказательства навыков, финансы и автоматический дневник.',goal:db.goals[2].id,done:false}
- ];
- db.habits=[...db.habits,
- {id:id(),title:'Тренировка или физическая активность 25 минут',freq:'daily',logs:[],xpDates:[]},
- {id:id(),title:'Обучение 25 минут и 5 записанных выводов',freq:'daily',logs:[],xpDates:[]},
- {id:id(),title:'30 минут на доход или собственный проект',freq:'daily',logs:[],xpDates:[]},
- {id:id(),title:'Вечером закрыть отложенную задачу и спланировать завтра',freq:'daily',logs:[],xpDates:[]}
- ];
- const dedupeByTitle=items=>{const seen=new Set();return items.filter(item=>{const key=(item.title||'').trim().toLocaleLowerCase('ru');if(!key||seen.has(key))return false;seen.add(key);return true})};
- db.tasks=(()=>{const seen=new Set();return db.tasks.filter(item=>{const key=(item.title||'').trim().toLocaleLowerCase('ru')+'|'+(item.date||'');if(!item.title||seen.has(key))return false;seen.add(key);return true})})();
- db.goals=dedupeByTitle(db.goals);
- db.skills=dedupeByTitle(db.skills);
- db.projects=dedupeByTitle(db.projects);
- db.habits=dedupeByTitle(db.habits);
- db.starterApplied=true;db.dailyTemplateDate=d;
- if(!db.weeklyBudget)db.weeklyBudget={total:3500,transport:500,food:2100,reserve:900};
- if(!db.financeNote)db.financeNote='Возврат 15 000 ₽ считать только после фактического поступления.';
- if(db.activityXP===undefined)db.activityXP=0;
- if(db.streak===undefined)db.streak=0;
- if(db.lastActive===undefined)db.lastActive=null;
- localStorage.setItem(KEY,JSON.stringify(db));markLocalChange();
-}
-
 function id(){return (globalThis.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function today(){return localDateKey(new Date())}
@@ -477,7 +470,8 @@ function toast(message){
  toastTimer=setTimeout(()=>el.classList.remove('show'),2400);
 }
 
-let rewardSoundEnabled=localStorage.getItem('level-sound-enabled')==='true';
+let rewardSoundEnabled=false;
+try{rewardSoundEnabled=localStorage.getItem('level-sound-enabled')==='true'}catch{}
 function playLevelSound(){
  if(!rewardSoundEnabled||!navigator.userActivation?.isActive)return;
  try{
@@ -492,24 +486,39 @@ function playLevelSound(){
 }
 function toggleRewardSound(){
  rewardSoundEnabled=!rewardSoundEnabled;
- localStorage.setItem('level-sound-enabled',String(rewardSoundEnabled));
+ try{localStorage.setItem('level-sound-enabled',String(rewardSoundEnabled))}catch{toast('Звук изменён только для этой вкладки')}
  renderSoundPreference();
  if(rewardSoundEnabled)playLevelSound();
 }
 function renderSoundPreference(){
+ const quick=document.getElementById('soundQuick');
+ quick.innerHTML=Journey.icon(rewardSoundEnabled?'sound':'mute');
+ quick.setAttribute('aria-pressed',String(rewardSoundEnabled));
  const button=document.getElementById('soundToggle');
  button.setAttribute('aria-pressed',String(rewardSoundEnabled));
  button.textContent='Звук наград · '+(rewardSoundEnabled?'включён':'выключен');
 }
-function showReward(message){
+function showReward(message,levelUp){
  const note=document.getElementById('rewardNote');
- clearTimeout(rewardTimer);note.textContent=message;note.classList.add('show');
- rewardTimer=setTimeout(()=>note.classList.remove('show'),5500);
+ const title=document.querySelector('#page-home.active .daily-title');
+ const anchor=title?.getBoundingClientRect();
+ const dock=anchor&&window.innerWidth>820&&anchor.top>0&&anchor.bottom<innerHeight;
+ note.classList.toggle('docked',!!dock);
+ if(dock){
+  note.style.setProperty('--reward-y',anchor.top+anchor.height/2+'px');
+  note.style.setProperty('--reward-x',innerWidth-anchor.right+'px');
+ }
+ clearTimeout(rewardTimer);note.textContent=message;
+ note.classList.toggle('promotion',levelUp);
+ note.classList.add('show');
+ rewardTimer=setTimeout(()=>note.classList.remove('show'),levelUp?4000:2800);
  playLevelSound();
 }
 function showPage(p){
+ document.getElementById('rewardNote').classList.remove('show');
  const target=document.getElementById('page-'+p);
  if(!target)return;
+ if(p==='settings')loadSyncLibrary();
  document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el===target));
  const nav=[...document.querySelectorAll('.nav button')];
  const active=nav.some(el=>el.dataset.page===p)?p:'more';
@@ -520,7 +529,7 @@ function showPage(p){
  render();
  const heading=target.querySelector('h1,h2');
  if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
- window.scrollTo(0,0);
+ window.scrollTo({top:0,behavior:'instant'});
 }
 function modal(title,body){
  const back=document.getElementById('modalBack');
@@ -532,8 +541,9 @@ function modal(title,body){
   if(field?.matches('input[id],select[id],textarea[id]'))label.htmlFor=field.id;
  });
  back.classList.add('show');
+ back.querySelector('.modal').scrollTop=0;
  document.body.classList.add('modal-open');
- document.querySelector('.app').inert=true;document.querySelector('.nav').inert=true;
+ document.querySelector('.app').inert=true;
  back.querySelector('.close').focus();
 }
 function closeModal(){
@@ -541,8 +551,8 @@ function closeModal(){
  if(!back.classList.contains('show'))return;
  back.classList.remove('show');
  document.body.classList.remove('modal-open');
- document.querySelector('.app').inert=false;document.querySelector('.nav').inert=false;
- if(modalOpener?.isConnected)modalOpener.focus();
+ document.querySelector('.app').inert=false;
+ if(modalOpener?.isConnected)modalOpener.focus({preventScroll:true});
 }
 document.addEventListener('keydown',event=>{
  const back=document.getElementById('modalBack');
@@ -556,11 +566,11 @@ document.addEventListener('keydown',event=>{
 });
 function openModal(type,ref){
 let b='';
-if(type==='task')b='<label>Название квеста</label><input class="field" id="fTitle" placeholder="Конкретный следующий шаг"><div class="formgrid"><div><label>Дата</label><input class="field" id="fDate" type="date" value="'+today()+'"></div><div><label>Время (если важно)</label><input class="field" id="fTime" type="time"></div></div><div><label>Приоритет</label><select class="field" id="fPriority"><option>Обычный</option><option>Высокий</option><option>Главный результат</option></select></div><label>Связать с целью</label><select class="field" id="fLink"><option value="">Без цели</option>'+db.goals.map(g=>'<option value="'+g.id+'">'+esc(g.title)+'</option>').join('')+'</select><label>Этап цепочки (необязательно)</label><select class="field" id="fMilestone"><option value="">Без конкретного этапа</option>'+db.goals.flatMap(g=>(g.milestones||[]).filter(m=>!m.done).map(m=>'<option value="'+g.id+'|'+m.id+'">'+esc(g.title+' → '+m.title)+'</option>')).join('')+'</select><button class="btn primary" onclick="addTask()">Добавить квест</button>';
+if(type==='task')b='<label>Название квеста</label><input class="field" id="fTitle" maxlength="120" placeholder="Конкретный следующий шаг"><div class="formgrid"><div><label>Дата</label><input class="field" id="fDate" type="date" value="'+today()+'"></div><div><label>Время (если важно)</label><input class="field" id="fTime" type="time"></div></div><div><label>Приоритет</label><select class="field" id="fPriority"><option>Обычный</option><option>Высокий</option><option>Главный результат</option></select></div><label>Связать с целью</label><select class="field" id="fLink"><option value="">Без цели</option>'+db.goals.filter(g=>!g.daily).map(g=>'<option value="'+g.id+'">'+esc(g.title)+'</option>').join('')+'</select><label>Этап цепочки (необязательно)</label><select class="field" id="fMilestone"><option value="">Без конкретного этапа</option>'+db.goals.flatMap(g=>(g.milestones||[]).filter(m=>!m.done).map(m=>'<option value="'+g.id+'|'+m.id+'">'+esc(g.title+' → '+m.title)+'</option>')).join('')+'</select><button class="btn primary" onclick="addTask()">Добавить квест</button>';
 if(type==='goal')b='<label>Название цели</label><input class="field" id="fTitle" placeholder="Что хочешь изменить?"><label>Почему это важно?</label><textarea class="field" id="fDesc" placeholder="Ожидаемый результат"></textarea><label>Желаемый срок</label><input class="field" id="fDate" type="date"><label>Этапы (каждый с новой строки)</label><textarea class="field" id="fMilestones" placeholder="Первый этап&#10;Второй этап&#10;Финальный результат"></textarea><button class="btn primary" onclick="addGoal()">Создать цель</button>';
 if(type==='skill')b='<label>Название навыка</label><input class="field" id="fTitle" placeholder="Например, переговоры"><label>Категория</label><select class="field" id="fCat"><option>Карьера</option><option>Финансы</option><option>Физическая форма</option><option>Интеллект</option><option>Коммуникация</option><option>Технологии</option><option>Творчество</option><option>Другое</option></select><label>Стартовый измеримый показатель (необязательно)</label><input class="field" id="fBaseline" placeholder="Например: 4 успешные сделки из 10"><button class="btn primary" onclick="addSkill()">Добавить навык</button>';
 if(type==='habit')b='<label>Название привычки</label><input class="field" id="fTitle" placeholder="Например, 30 минут обучения"><label>Частота</label><select class="field" id="fFreq"><option value="daily">Каждый день</option><option value="weekdays">Будни</option></select><button class="btn primary" onclick="addHabit()">Создать привычку</button>';
-if(type==='project')b='<label>Название проекта</label><input class="field" id="fTitle" placeholder="Название"><label>Измеримый результат</label><textarea class="field" id="fDesc" placeholder="Что должно быть готово?"></textarea><label>Связать с целью</label><select class="field" id="fLink"><option value="">Без цели</option>'+db.goals.map(g=>'<option value="'+g.id+'">'+esc(g.title)+'</option>').join('')+'</select><button class="btn primary" onclick="addProject()">Создать проект</button>';
+if(type==='project')b='<label>Название проекта</label><input class="field" id="fTitle" placeholder="Название"><label>Измеримый результат</label><textarea class="field" id="fDesc" placeholder="Что должно быть готово?"></textarea><label>Связать с целью</label><select class="field" id="fLink"><option value="">Без цели</option>'+db.goals.filter(g=>!g.daily).map(g=>'<option value="'+g.id+'">'+esc(g.title)+'</option>').join('')+'</select><button class="btn primary" onclick="addProject()">Создать проект</button>';
 if(type==='meal')b='<label>Что ты ел?</label><input class="field" id="fMealTitle" placeholder="Например: гречка, курица и овощи" maxlength="120"><label>Тип приёма пищи</label><select class="field" id="fMealType"><option>Завтрак</option><option>Обед</option><option>Ужин</option><option>Перекус</option><option>Другое</option></select><label>Подробности (необязательно)</label><textarea class="field" id="fMealDesc" placeholder="Порция, состав, напиток, как себя чувствовал..." maxlength="500"></textarea><button class="btn primary" onclick="addMeal()">Сохранить приём пищи</button>';
 if(type==='weight')b='<label>Текущий вес, кг</label><input class="field" id="fWeight" type="number" min="20" max="400" step="0.1" value="'+esc(String(db.health.weightKg||70))+'"><label>Заметка (необязательно)</label><input class="field" id="fWeightNote" placeholder="Например: утром, до завтрака"><button class="btn primary" onclick="addWeight()">Сохранить измерение</button>';
 if(type==='healthProfile')b='<label>Рост, см</label><input class="field" id="fHeight" type="number" min="100" max="250" step="1" value="'+esc(String(db.health.heightCm||185))+'"><label>Текущий вес, кг</label><input class="field" id="fProfileWeight" type="number" min="20" max="400" step="0.1" value="'+esc(String(db.health.weightKg||70))+'"><p class="muted" style="font-size:11px">Эти параметры используются только для расчёта ИМТ. Чтобы сохранить динамику, добавляй отдельные измерения веса.</p><button class="btn primary" onclick="saveHealthProfile()">Сохранить параметры</button>';
@@ -570,26 +580,32 @@ if(type==='proof'){let s=db.skills.find(x=>x.id===ref);let prev=db.proofs.filter
 modal(({replaceTask:'Проверка замены квеста',task:'Новый квест',goal:'Новая долгосрочная цель',skill:'Новый навык',habit:'Новая привычка',project:'Новый проект',transaction:'Финансовая операция',proof:'Proof of Skill',meal:'Новый приём пищи',weight:'Новое измерение веса',healthProfile:'Параметры здоровья'})[type],b);
 }
 function ensureDailyTasks(){
- const d=today(),dates=Array.isArray(db.dailyTemplateDates)?db.dailyTemplateDates:[];
- if(db.dailyTemplateDate===d||dates.includes(d)||new Date().getHours()<6)return;
- const skillTask=(skillTitle,title,time,xp,priority='Обычный',difficulty='Средняя',duration='15–20 минут',proof='Выполнен измеримый результат задания.')=>{const skill=db.skills.find(x=>x.title===skillTitle);return {id:id(),title,date:d,time,priority,done:false,rewarded:false,skillId:skill?.id||null,skillXp:xp,difficulty,duration,proof}};
- const recurring=[
- skillTask('Физическая форма','10 отжиманий с контролем техники','07:00',15,'Главный результат','Средняя','5–10 минут','10 повторений без боли, с контролируемым движением.'),
- skillTask('Английский язык','15 минут аудирования, 5 новых фраз и пересказ вслух','07:20',15,'Главный результат','Лёгкая','15–20 минут','Записаны 5 фраз и произнесён пересказ на 30–60 секунд.'),
- skillTask('Продажи и переговоры','Разобрать одно возражение клиента и подготовить 3 ответа','12:00',15,'Обычный','Средняя','15 минут','Записаны 3 конкретных ответа на одно возражение.'),
- skillTask('Предпринимательство','Найти проблему клиента и сформулировать способ проверить спрос','13:00',15,'Обычный','Средняя','20 минут','Записаны проблема, клиент и проверяемая гипотеза спроса.'),
- skillTask('Аналитика и исследование рынка','Сравнить двух конкурентов и записать 3 вывода','14:00',15,'Обычный','Средняя','20 минут','Есть сравнение двух конкурентов и три вывода на основе фактов.'),
- skillTask('Разработка и Jarvis','Сделать небольшое улучшение и проверить тестом или запуском','16:00',20,'Обычный','Сложная','25 минут','Изменение сохранено; запуск или тест подтвердил результат.'),
- skillTask('Дисциплина и управление временем','Выбрать 3 приоритета и выполнить один фокус-блок','09:00',10,'Главный результат','Лёгкая','20–25 минут','Записаны 3 приоритета и один выполнен без переключений.'),
- skillTask('Финансовая грамотность','Записать расходы и пересчитать остаток бюджета','20:00',10,'Обычный','Лёгкая','10 минут','Расходы внесены, остаток бюджета пересчитан.')
- ];
- recurring.forEach(t=>db.tasks.push(t));
- db.dailyTemplateDates=[...new Set([...dates,db.dailyTemplateDate,d].filter(Boolean))];
- db.dailyTemplateDate=d;save({silent:true});
+ // Project the current day without creating a cloud conflict just by opening the app.
+ // An explicit save commits both the daily task and the user's action.
+ Daily.ensure(db,today());
 }
 function val(x){return document.getElementById(x)?.value?.trim()||''}
-function addTask(){if(!val('fTitle'))return toast('Добавь название');let link=val('fMilestone').split('|');db.tasks.push({id:id(),title:val('fTitle'),date:val('fDate')||today(),time:val('fTime'),priority:val('fPriority'),goal:link.length===2?link[0]:val('fLink'),milestoneId:link.length===2?link[1]:'',done:false,rewarded:false});closeModal();if(save())toast('Квест добавлен в цепочку')}
-function addGoal(){if(!val('fTitle'))return toast('Укажи цель');db.goals.push({id:id(),title:val('fTitle'),desc:val('fDesc'),date:val('fDate'),progress:0,milestones:val('fMilestones').split('\n').map(x=>x.trim()).filter(Boolean).map(title=>({id:id(),title,done:false}))});closeModal();if(save())toast('Цель создана')}
+function addTask(){
+ const title=val('fTitle'),date=val('fDate')||today();
+ if(!title)return toast('Добавь название');
+ const link=val('fMilestone').split('|');
+ const task={id:id(),title,date,time:val('fTime'),priority:val('fPriority'),goal:link.length===2?link[0]:val('fLink'),milestoneId:link.length===2?link[1]:'',done:false,rewarded:false};
+ return withLatest(()=>{
+  if(Daily.duplicate(db,task)||db.tasks.some(t=>!t.replaced&&t.date===date&&t.title?.trim().toLowerCase()===title.toLowerCase()))return toast('Такой квест уже есть на эту дату');
+  db.tasks.push(task);
+  if(save()){closeModal();toast('Квест добавлен')}
+ });
+}
+function addGoal(){
+ const title=val('fTitle');
+ if(!title)return toast('Укажи цель');
+ const milestones=val('fMilestones').split('\n').map(x=>x.trim()).filter(Boolean).map(title=>({id:id(),title,done:false}));
+ if(!milestones.length)return toast('Добавь хотя бы один этап');
+ const goal={id:id(),title,desc:val('fDesc'),date:val('fDate'),progress:0,milestones,createdAt:today(),goalPlanVersion:2};
+ db.goals.push(goal);
+ ensureGoalTask(goal,today());
+ if(save()){closeModal();showPage('home')}
+}
 function addSkill(){if(!val('fTitle'))return toast('Укажи навык');db.skills.push({id:id(),title:val('fTitle'),cat:val('fCat'),baseline:val('fBaseline'),xp:0});closeModal();if(save())toast('Навык добавлен')}
 function addHabit(){if(!val('fTitle'))return toast('Укажи привычку');db.habits.push({id:id(),title:val('fTitle'),freq:val('fFreq'),logs:[]});closeModal();if(save())toast('Привычка добавлена')}
 function addProject(){if(!val('fTitle'))return toast('Укажи проект');db.projects.push({id:id(),title:val('fTitle'),desc:val('fDesc'),goal:val('fLink'),done:false});closeModal();if(save())toast('Проект создан')}
@@ -601,9 +617,9 @@ function showReplacementDecision(tid){
  decision.style.display='block';
  decision.innerHTML='<strong>Заявка подготовлена.</strong><p>Открой ChatGPT через меню «Поделиться» и дождись решения. Вернись сюда только после ответа.</p><button class="btn primary" onclick="approveTaskReplacement(\''+t.id+'\')">ChatGPT одобрил — применить замену</button> <button class="btn" onclick="rejectTaskReplacement(\''+t.id+'\')">Отклонить / оставить исходный квест</button>';
 }
-function requestTaskReplacement(tid){const t=db.tasks.find(x=>x.id===tid);if(!t||t.done||t.rewarded||t.replaced||t.replacementOf)return toast('Этот квест уже нельзя заменить');openModal('replaceTask',tid);showReplacementDecision(tid)}
+function requestTaskReplacement(tid){const t=db.tasks.find(x=>x.id===tid);if(!t||t.source==='daily'||t.done||t.rewarded||t.replaced||t.replacementOf)return toast('Этот квест уже нельзя заменить');openModal('replaceTask',tid);showReplacementDecision(tid)}
 async function reviewTaskReplacement(tid){
- const t=db.tasks.find(x=>x.id===tid);if(!t||t.done||t.rewarded||t.replaced||t.replacementOf)return toast('Квест уже выполнен или заменён');if(t.replacementPending)return toast('Заявка уже отправлена. Сначала заверши проверку в ChatGPT.');
+ const t=db.tasks.find(x=>x.id===tid);if(!t||t.source==='daily'||t.done||t.rewarded||t.replaced||t.replacementOf)return toast('Квест уже выполнен или заменён');if(t.replacementPending)return toast('Заявка уже отправлена. Сначала заверши проверку в ChatGPT.');
  const type=document.getElementById('replaceReasonType')?.value||'other',reason=val('replaceReason'),alternative=val('replaceAlternative');
  if(reason.trim().length<8)return toast('Коротко опиши, что именно произошло.');
  if(alternative.trim().length<8)return toast('Предложи конкретную альтернативу.');
@@ -658,14 +674,29 @@ function rejectTaskReplacement(tid){
  delete t.replacementPending;t.replacementRejectedAt=new Date().toISOString();save();closeModal();toast('Исходный квест сохранён без изменений');
 }
 function toggleTask(tid){
+ return withLatest(()=>completeTask(tid));
+}
+function completeTask(tid){
  const task=db.tasks.find(t=>t.id===tid);
  if(!task||task.replaced)return;
+ if(task.source==='daily'){
+  if(!Daily.complete(db,tid,today())){
+   refreshDay();
+   return;
+  }
+  db.focusGoalId=task.goal;
+  updateStreak();
+  if(save()&&task.xpSuppressed)toast('Квест засчитан. XP уже получен.');
+  return;
+ }
  if(task.done){
   if(task.boss)return toast('Завершённого босса нельзя отменить.');
   task.done=false;
+  setGoalStep(task,false);
   if(save())toast('Квест возвращён в план');
   return;
  }
+ if(task.date>today())return toast('Этот квест откроется в назначенный день.');
  if(task.boss){
   const evidence=prompt('Подтверди результат босса: что именно сделал и какой получен результат?')?.trim();
   if(!evidence||evidence.length<20)return toast('Для босса нужно подтверждение от 20 символов');
@@ -673,14 +704,13 @@ function toggleTask(tid){
   if(db.weeklyBoss?.id===task.bossId){db.weeklyBoss.done=true;db.weeklyBoss.evidence=evidence}
  }
  task.done=true;
- const goal=db.goals.find(g=>g.id===task.goal),milestone=goal?.milestones?.find(m=>m.id===task.milestoneId);
- if(milestone&&!milestone.done){
-  milestone.done=true;
-  goal.progress=Math.round(goal.milestones.filter(m=>m.done).length/goal.milestones.length*100);
- }
- const earned=!task.rewarded;
- if(earned){
+ setGoalStep(task,true);
+ const earned=!task.rewarded&&!Daily.duplicate(db,task,today());
+ if(!task.rewarded){
   task.rewarded=true;task.rewardedOn=today();
+  if(!earned)task.xpSuppressed=true;
+ }
+ if(earned){
   db.activityXP=(Number(db.activityXP)||0)+(task.boss?40:10);
   const skill=db.skills.find(s=>s.id===task.skillId);
   if(skill&&task.skillXp)skill.xp=(skill.xp||0)+Number(task.skillXp);
@@ -695,57 +725,25 @@ function earnedHabitDates(habit){
 function toggleHabit(hid){let h=db.habits.find(x=>x.id===hid);if(!h)return;let d=today();if(h.logs.includes(d)){h.logs=h.logs.filter(x=>x!==d)}else{h.logs.push(d);h.xpDates=h.xpDates||[];if(!h.xpDates.includes(d)){h.xpDates.push(d);db.activityXP=(db.activityXP||0)+5}updateStreak()}save()}
 function togglePause(){let d=today();if(db.pauseDates.includes(d))db.pauseDates=db.pauseDates.filter(x=>x!==d);else db.pauseDates.push(d);save()}
 function deleteItem(arr,ref){if(confirm('Удалить эту запись?')){db[arr]=db[arr].filter(x=>x.id!==ref);save()}}
-function goalProgress(gid){let g=db.goals.find(x=>x.id===gid);if(!g)return;let n=prompt('Прогресс цели от 0 до 100%:',g.progress||0);if(n===null)return;g.progress=Math.max(0,Math.min(100,Number(n)||0));save()}
-function toggleMilestone(gid,mid){let g=db.goals.find(x=>x.id===gid),m=g?.milestones.find(x=>x.id===mid);if(m){m.done=!m.done;if(g.milestones.length)g.progress=Math.round(g.milestones.filter(x=>x.done).length/g.milestones.length*100);save()}}
+function goalProgress(gid){let g=db.goals.find(x=>x.id===gid);if(!g||g.daily)return;let n=prompt('Прогресс цели от 0 до 100%:',g.progress||0);if(n===null)return;g.progress=Math.max(0,Math.min(100,Number(n)||0));save()}
 function toggleProject(pid){let p=db.projects.find(x=>x.id===pid);if(p){p.done=!p.done;save()}}
 function skillLevel(xp){return Math.floor(Math.sqrt((xp||0)/100))+1}
 function taskReward(t){return t.skillXp?'+10 XP · +'+Number(t.skillXp)+' навыку':'+10 XP'}
 function taskMeta(t){let parts=[];if(t.time)parts.push('🕒 '+esc(t.time));parts.push('Сложность: '+esc(t.difficulty||'Обычная'));parts.push('Время: '+esc(t.duration||'10–20 мин'));parts.push('Награда: '+taskReward(t));let g=db.goals.find(x=>x.id===t.goal),m=g?.milestones?.find(x=>x.id===t.milestoneId);return '<div class="taskmeta">'+parts.map(x=>'<span>'+x+'</span>').join('')+'</div>'+(m?'<div class="taskproof">Этап кампании: '+esc(m.title)+'</div>':'')+(t.proof?'<div class="taskproof">Готово, когда: '+esc(t.proof)+'</div>':'')}
 function goalCardHtml(g){const ms=Array.isArray(g.milestones)?g.milestones:[],done=ms.filter(m=>m.done).length,p=ms.length?Math.round(done/ms.length*100):Math.max(0,Math.min(100,Number(g.progress)||0));return '<div class="item"><div class="itemtop"><div><h3>'+esc(g.title)+'</h3><p>'+esc(g.desc||'')+'</p></div><button class="link" onclick="deleteItem(\'goals\',\''+g.id+'\')">×</button></div><div class="progress"><span style="width:'+p+'%"></span></div><div class="itemfoot"><span>'+p+'% · '+done+'/'+ms.length+' действий'+(g.date?' · до '+esc(g.date):'')+'</span></div><div class="eyebrow" style="margin:13px 0 2px">План достижения цели</div>'+ms.map((m,i)=>{const t=db.tasks.find(x=>x.goal===g.id&&x.milestoneId===m.id&&!x.replaced),state=m.done?'Выполнено':t?'Квест в плане: '+t.date:'Следующий шаг добавится автоматически';return '<div class="goal-step"><button class="check '+(m.done?'done':'')+'" onclick="toggleMilestone(\''+g.id+'\',\''+m.id+'\')">'+(m.done?'✓':'')+'</button><div class="goal-step-main"><div class="goal-step-title">'+(i+1)+'. '+esc(m.title)+'</div>'+(m.detail?'<div class="goal-step-detail">'+esc(m.detail)+'</div>':'')+(m.proof?'<div class="goal-step-proof">Готово, когда: '+esc(m.proof)+'</div>':'')+'<div class="goal-step-task">'+state+(m.minutes?' · '+m.minutes+' мин.':'')+'</div></div></div>'}).join('')+'</div>'}
-function completeTodayTask(button){
- const taskId=button.dataset.todayTask;
- toggleTask(taskId);
- const buttons=[...document.querySelectorAll('[data-today-task]')];
- (buttons.find(el=>el.dataset.todayTask===taskId)||buttons[0])?.focus();
-}
-function renderToday(date,tasks,done){
- const progress=document.getElementById('dayProgress');
- progress.max=tasks.length||1;progress.value=done;
- const paused=db.pauseDates.includes(date);
- document.getElementById('focusSub').textContent=paused?'Пауза включена':!tasks.length?'На сегодня ещё нет квестов':done===tasks.length?'План дня выполнен':'Выполнено '+done+' из '+tasks.length;
- document.getElementById('statTasks').textContent=done+'/'+tasks.length;
- const dayXP=db.tasks.filter(t=>(t.rewardedOn||(t.rewarded?t.date:null))===date).reduce((sum,t)=>sum+(t.boss?40:10),0)
-  +5*db.habits.filter(h=>h.xpDates?.includes(date)).length;
- document.getElementById('dayXP').textContent=dayXP;
- let previous=new Date();
- do{previous.setDate(previous.getDate()-1)}while(db.pauseDates.includes(localDateKey(previous)));
- document.getElementById('statStreak').textContent=db.lastActive===date||db.lastActive===localDateKey(previous)?db.streak||0:0;
- const priority={'Главный результат':2,'Высокий':1};
- const order=(a,b)=>(priority[b.priority]||0)-(priority[a.priority]||0)||(a.time||'24:00').localeCompare(b.time||'24:00');
- const remaining=tasks.filter(t=>!t.done).sort(order);
- const shown=(remaining.length?remaining:tasks.slice().sort(order)).slice(0,3);
- document.getElementById('homeTasks').innerHTML=shown.map(t=>`<div class="today-task">
-  <button class="check ${t.done?'done':''}" type="button" aria-pressed="${t.done}" aria-label="${esc(t.title)}" onclick="completeTodayTask(this)" data-today-task="${esc(t.id)}">${t.done?'✓':''}</button>
-  <div class="today-task-copy"><strong>${esc(t.title)}</strong><small>${[t.time,t.priority,t.rewarded?'XP получен':'+'+(t.boss?40:10)+' XP'].filter(Boolean).map(esc).join(' · ')}</small>
-  ${!t.done&&!t.replacementOf?`<button class="replace-action" onclick="requestTaskReplacement('${t.id}')">Заменить квест</button>`:''}</div>
- </div>`).join('')||'<div class="empty">Добавь квест, чтобы начать план дня.</div>';
-}
 function render(){
-let d=today(),tasks=db.tasks.filter(x=>x.date===d&&!x.replaced),done=tasks.filter(x=>x.done).length,approved=db.proofs.filter(p=>p.status==='approved'),activity=(db.activityXP||0),xp=activity,level=Math.floor(xp/100)+1,within=xp%100;
-document.getElementById('today').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
-document.getElementById('heroLevel').innerHTML=level+' <small>LVL</small>';document.getElementById('xpLabel').textContent=within+' / 100 XP';document.getElementById('heroProgress').style.width=within+'%';document.getElementById('rankLabel').textContent=level<5?'Новичок · формируешь фундамент':level<10?'Исследователь · набираешь темп':level<20?'Практик · превращаешь усилия в результат':'Мастер пути · стабильно растёшь';
-renderToday(d,tasks,done);
-document.getElementById('allTasks').innerHTML=db.tasks.length?db.tasks.slice().sort((a,b)=>(a.date+' '+(a.time||'')).localeCompare(b.date+' '+(b.time||''))).map(t=>'<div class="task"><button class="check '+(t.done?'done':'')+'" aria-label="'+esc(t.title)+'" aria-pressed="'+!!t.done+'" '+(t.replaced?'disabled ':'')+'onclick="toggleTask(\''+t.id+'\')">'+(t.done?'✓':'')+'</button><div class="tasktext '+(t.done?'done':'')+'"><div>'+esc(t.title)+'</div>'+taskMeta(t)+(t.replaced?'<small class="muted">Заменено · причина сохранена в истории</small>':'')+(t.replacementApproved?'<small class="muted">Замена прошла проверку</small>':'')+(t.rewarded?'<small class="muted">Награда уже получена</small>':'')+(!t.done&&!t.replaced?'<button class="replace-action" onclick="requestTaskReplacement(\''+t.id+'\')">↻ Заменить задание</button>':'')+'</div><button class="link" onclick="deleteItem(\'tasks\',\''+t.id+'\')">×</button></div>').join(''):'<div class="empty">Пока нет квестов.</div>';
-document.getElementById('homeGoals').innerHTML=db.goals.slice(0,3).map(g=>'<div class="task"><div class="tasktext"><strong>'+esc(g.title)+'</strong><div class="progress"><span style="width:'+g.progress+'%"></span></div></div><small class="muted">'+g.progress+'%</small></div>').join('')||'<div class="empty">Добавь долгосрочную цель.</div>';
- document.getElementById('goalCards').innerHTML=db.goals.map(goalCardHtml).join('')||'<div class="empty">Добавь одну большую цель.</div>';
-document.getElementById('charLevel').textContent='Уровень '+level;document.getElementById('charAvatar').textContent=level>=20?'♛':level>=10?'✹':level>=5?'⚔':'✦';document.getElementById('charRank').textContent=level<5?'Новичок · начало пути':level<10?'Исследователь · набираешь силу':level<20?'Практик · уверенный рост':'Мастер · высокий уровень';document.getElementById('charProgress').style.width=within+'%';document.getElementById('charProgressLabel').textContent=within+' / 100 XP до следующего уровня';document.getElementById('totalXP').textContent=xp;document.getElementById('approvedCount').textContent=approved.length;
+ ensureDailyTasks();
+ const approved=db.proofs.filter(p=>p.status==='approved'),xp=Number(db.activityXP)||0,level=Math.floor(xp/100)+1,within=xp%100,d=today();
+ Journey.render(d,level,within);
+document.getElementById('charLevel').textContent=(db.heroName||'Странник')+' · Уровень '+level;document.getElementById('charAvatar').textContent=level>=20?'♛':level>=10?'✹':level>=5?'⚔':'✦';document.getElementById('charRank').textContent=level<5?'Новичок · начало пути':level<10?'Исследователь · набираешь силу':level<20?'Практик · уверенный рост':'Мастер · высокий уровень';document.getElementById('charProgress').style.width=within+'%';document.getElementById('charProgressLabel').textContent=(100-within)+' XP до следующего уровня';document.getElementById('totalXP').textContent=xp;document.getElementById('approvedCount').textContent=approved.length;
 document.getElementById('skillCards').innerHTML=db.skills.map(s=>{let lv=skillLevel(s.xp),next=100*lv*lv,prev=100*(lv-1)*(lv-1),pct=Math.min(100,Math.round(((s.xp-prev)/(next-prev))*100)),quest=db.tasks.find(t=>t.date===d&&t.skillId===s.id);return '<div class="item"><div class="itemtop"><div><h3>'+esc(s.title)+'</h3><p>'+esc(s.cat)+' · Уровень '+lv+'</p></div><button class="link" onclick="deleteItem(\'skills\',\''+s.id+'\')">×</button></div><p>Старт: '+esc(s.baseline||'не задан')+'</p><div class="progress"><span style="width:'+pct+'%"></span></div><div class="itemfoot"><span>'+s.xp+' XP навыка · '+(next-s.xp)+' XP до след. уровня</span><button class="link" onclick="openModal(\'proof\',\''+s.id+'\')">＋ Испытание</button></div>'+(quest?'<div class="skillquest"><strong>Квест сегодня: '+esc(quest.title)+'</strong>'+taskMeta(quest)+'</div>':'<div class="skillquest"><span class="muted" style="font-size:11px">На сегодня отдельный квест не назначен.</span></div>')+db.proofs.filter(p=>p.skill===s.id).map(p=>'<div class="proof"><small>'+esc(p.date)+' · '+esc(p.type)+' · '+(p.status==='approved'?'Подтверждено':'Ожидает подтверждения')+'</small><p>'+esc(p.title)+': '+esc(p.value+' '+p.unit)+'</p><p>'+esc(p.desc)+'</p>'+(p.status==='pending'?'<button class="link" onclick="approveProof(\''+p.id+'\')">Подтвердить результат</button>':'')+'</div>').join('')+'</div>'}).join('')||'<div class="empty">Добавь первый навык.</div>';
-document.getElementById('homeProof').innerHTML=approved.slice(0,4).map(p=>{let s=db.skills.find(x=>x.id===p.skill);return '<div class="task"><div class="tasktext"><strong>'+esc(p.title)+'</strong><div class="muted" style="font-size:11px">'+esc(s?.title||'Навык')+' · '+esc(p.value+' '+p.unit)+'</div></div><span class="tag">+'+(p.xp||0)+' XP</span></div>'}).join('')||'<div class="empty">Здесь появятся подтверждённые результаты.</div>';
 document.getElementById('habitList').innerHTML=db.habits.map(h=>{let count=h.logs.length;return '<div class="task"><button class="check '+(h.logs.includes(d)?'done':'')+'" onclick="toggleHabit(\''+h.id+'\')">'+(h.logs.includes(d)?'✓':'')+'</button><div class="tasktext"><strong>'+esc(h.title)+'</strong><div class="muted" style="font-size:11px">'+count+' выполнений · '+(h.freq==='daily'?'Ежедневно':'Будни')+'</div></div><button class="link" onclick="deleteItem(\'habits\',\''+h.id+'\')">×</button></div>'}).join('')||'<div class="empty">Добавь привычку, которую хочешь закрепить.</div>';
 document.getElementById('projectCards').innerHTML=db.projects.map(p=>'<div class="item"><div class="itemtop"><div><h3>'+esc(p.title)+'</h3><p>'+esc(p.desc||'Результат не указан')+'</p></div><button class="link" onclick="deleteItem(\'projects\',\''+p.id+'\')">×</button></div><div class="itemfoot"><span>'+(p.done?'Завершён':'В работе')+'</span><button class="link" onclick="toggleProject(\''+p.id+'\')">'+(p.done?'Вернуть в работу':'Завершить')+'</button></div></div>').join('')||'<div class="empty">Добавь проект.</div>';
 let inc=db.transactions.filter(x=>x.type==='in').reduce((a,x)=>a+x.amount,0),out=db.transactions.filter(x=>x.type==='out').reduce((a,x)=>a+x.amount,0);document.getElementById('balance').textContent=fmt(inc-out);document.getElementById('income').textContent=fmt(inc);document.getElementById('expense').textContent=fmt(out);document.getElementById('net').textContent=fmt(inc-out);document.getElementById('transactions').textContent=db.transactions.length;document.getElementById('moneyList').className=db.transactions.length?'':'empty';document.getElementById('moneyList').innerHTML=db.transactions.map(x=>'<div class="moneyrow"><div><strong>'+esc(x.title)+'</strong><div class="muted" style="font-size:11px">'+esc(x.date)+'</div></div><div style="display:flex;align-items:center;gap:8px"><strong style="color:'+(x.type==='in'?'var(--lime)':'var(--red)')+'">'+(x.type==='in'?'+':'−')+fmt(x.amount)+'</strong><button class="link" aria-label="Удалить операцию" onclick="deleteTransaction(\''+x.id+'\')">×</button></div></div>').join('')||'Пока нет записей.';
 let health=db.health||{heightCm:185,weightKg:70,meals:[],weightLogs:[]},bmi=health.weightKg/Math.pow(health.heightCm/100,2),bmiLabel=bmi<18.5?'ниже 18,5':bmi<25?'18,5–24,9':bmi<30?'25–29,9':'30 и выше';document.getElementById('healthHeight').textContent=health.heightCm;document.getElementById('healthWeight').textContent=Number(health.weightKg).toLocaleString('ru-RU');document.getElementById('healthBmi').textContent=bmi.toFixed(1).replace('.',',');document.getElementById('healthBmiLabel').textContent=bmiLabel;let meals=(health.meals||[]),todayMeals=meals.filter(m=>m.date===d);document.getElementById('mealCount').textContent=todayMeals.length;document.getElementById('lastMeal').textContent=todayMeals[0]?.time||'—';document.getElementById('mealDays').textContent=new Set(meals.map(m=>m.date)).size;document.getElementById('mealTotal').textContent=meals.length;document.getElementById('mealList').innerHTML=meals.length?meals.map(m=>'<div class="meal"><div class="mealhead"><div><strong>'+esc(m.title)+'</strong><div class="muted" style="font-size:11px">'+esc(m.type||'Приём пищи')+' · '+esc(m.date)+' · '+esc(m.time||'')+'</div></div><button class="link" onclick="deleteMeal(\''+m.id+'\')">×</button></div>'+(m.desc?'<p>'+esc(m.desc)+'</p>':'')+'</div>').join(''):'<div class="empty">Добавь первый приём пищи — можно просто написать, что съел.</div>';document.getElementById('weightHistory').innerHTML=(health.weightLogs||[]).length?health.weightLogs.slice(0,8).map(w=>'<div class="moneyrow"><div><strong>'+Number(w.weightKg).toLocaleString('ru-RU')+' кг</strong><div class="muted" style="font-size:11px">'+esc(w.date)+(w.note?' · '+esc(w.note):'')+'</div></div><button class="link" onclick="deleteWeight(\''+w.id+'\')">×</button></div>').join(''):'История измерений появится после первой записи.';let paused=db.pauseDates.includes(d);document.getElementById('pauseBtn').textContent=paused?'Снять паузу на сегодня':'Включить паузу на сегодня';
-renderCampaign();renderAnalytics();renderAchievements();
+if(document.querySelector('#page-campaign.active'))renderCampaign();
+if(document.querySelector('#page-analytics.active'))renderAnalytics();
+if(document.querySelector('#page-character.active'))renderAchievements();
 }
 
 function weekStart(){let x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()-6);return localDateKey(x)}
@@ -770,7 +768,7 @@ function renderCampaign(){
 function createRecoveryPlan(){if(db.tasks.some(t=>t.recoveryPlan===today()))return toast('План возвращения на сегодня уже создан');let items=['10 минут спокойно разобрать ближайший приоритет','Выполнить один небольшой шаг по главной цели','В конце дня выбрать один следующий шаг на завтра'];items.forEach((title,i)=>db.tasks.push({id:id(),title,date:today(),priority:i===1?'Главный результат':'Обычный',done:false,rewarded:false,recoveryPlan:today(),duration:'10 минут',difficulty:'Лёгкая'}));save();toast('Мягкий план возвращения создан')}
 function launchBoss(){let b=db.weeklyBoss;if(!b)return;let existing=db.tasks.find(t=>t.bossId===b.id);if(existing){toast('Босс уже добавлен в квесты');showPage('quests');return}let t={id:id(),title:'БОСС: '+b.title,date:today(),priority:'Главный результат',done:false,rewarded:false,boss:true,bossId:b.id,proofCriterion:b.proof};db.tasks.push(t);b.taskId=t.id;save();showPage('quests')}
 function renderAnalytics(){
- const week=recentDone(7),month=recentDone(30);document.getElementById('weekTasks').textContent=week.length;document.getElementById('monthTasks').textContent=month.length;document.getElementById('monthXP').textContent=month.reduce((s,t)=>s+(t.rewarded?10+(t.boss?30:0):0),0);document.getElementById('proofTotal').textContent=db.proofs.filter(p=>p.status==='approved').length;
+ const week=recentDone(7),month=recentDone(30);document.getElementById('weekTasks').textContent=week.length;document.getElementById('monthTasks').textContent=month.length;document.getElementById('monthXP').textContent=Array.from({length:30},(_,i)=>{const day=new Date();day.setDate(day.getDate()-i);return Daily.dayXP(db,localDateKey(day))}).reduce((a,b)=>a+b,0);document.getElementById('proofTotal').textContent=db.proofs.filter(p=>p.status==='approved').length;
  let bars=[];for(let i=6;i>=0;i--){let d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);let key=localDateKey(d),n=db.tasks.filter(t=>t.done&&t.date===key&&!t.replaced).length;bars.push({key,n,label:d.toLocaleDateString('ru-RU',{weekday:'short'})})}let max=Math.max(1,...bars.map(x=>x.n));document.getElementById('weeklyBars').innerHTML=bars.map(x=>'<div class="task"><span class="muted" style="width:34px">'+x.label+'</span><div class="progress" style="flex:1"><span style="width:'+Math.round(x.n/max*100)+'%"></span></div><strong>'+x.n+'</strong></div>').join('');
  let inc=db.transactions.filter(x=>x.type==='in').reduce((s,x)=>s+Number(x.amount),0),out=db.transactions.filter(x=>x.type==='out').reduce((s,x)=>s+Number(x.amount),0);document.getElementById('realMetrics').innerHTML='<div class="moneyrow"><span>Фактические доходы (все записи)</span><strong>'+fmt(inc)+'</strong></div><div class="moneyrow"><span>Расходы</span><strong>'+fmt(out)+'</strong></div><div class="moneyrow"><span>Чистый денежный результат</span><strong>'+fmt(inc-out)+'</strong></div><div class="moneyrow"><span>Завершённые проекты</span><strong>'+db.projects.filter(p=>p.done).length+' / '+db.projects.length+'</strong></div><p class="sub">Показатели строятся только по записям, которые ты внёс в LEVEL; это не автоматическая проверка банковских поступлений.</p>';
  let cats=[['Сила',['Физическая форма']],['Интеллект',['Интеллект','Аналитика']],['Дисциплина',['Другое','Дисциплина']],['Коммуникация',['Коммуникация','Карьера']],['Предпринимательство',['Финансы']]];document.getElementById('attributeCards').innerHTML=cats.map(([name,keys])=>{let xp=db.skills.filter(s=>keys.some(k=>(s.cat||'').toLowerCase().includes(k.toLowerCase())||(s.title||'').toLowerCase().includes(k.toLowerCase()))).reduce((n,s)=>n+(s.xp||0),0);return '<div class="item"><h3>'+name+'</h3><div class="big">'+(Math.floor(Math.sqrt(xp/100))+1)+'</div><p>'+xp+' XP связанных навыков</p></div>'}).join('');
@@ -785,7 +783,7 @@ function refreshAchievements(snapshot=db){
  snapshot.achievements=achievements;
 }
 
-function renderAchievements(){let el=document.getElementById('achievementCards');if(!el)return;document.getElementById('homeAchievements').innerHTML=(db.achievements||[]).slice(-3).reverse().map(a=>'<div class="achievement-preview">✦ '+esc(a.title)+'</div>').join('')||'<div class="empty">Первое достижение появится после выполненного квеста или другого результата.</div>';el.innerHTML=(db.achievements||[]).map(a=>'<div class="item"><div class="itemtop"><div><h3>✦ '+esc(a.title)+'</h3><p>'+esc(a.desc)+'</p></div><span class="tag">Открыто</span></div><p>Получено: '+esc(a.at)+'</p></div>').join('')||'<div class="empty">Достижения откроются после первых подтверждённых результатов.</div>'}
+function renderAchievements(){let el=document.getElementById('achievementCards');if(!el)return;el.innerHTML=(db.achievements||[]).map(a=>'<div class="item"><div class="itemtop"><div><h3>✦ '+esc(a.title)+'</h3><p>'+esc(a.desc)+'</p></div><span class="tag">Открыто</span></div><p>Получено: '+esc(a.at)+'</p></div>').join('')||'<div class="empty">Достижения откроются после первых подтверждённых результатов.</div>'}
 
 function addMeal(){const title=val('fMealTitle');if(!title)return toast('Напиши, что ты ел');const now=new Date();db.health=db.health||{heightCm:185,weightKg:70,meals:[],weightLogs:[]};db.health.meals=db.health.meals||[];db.health.meals.unshift({id:id(),title,type:val('fMealType')||'Приём пищи',desc:val('fMealDesc'),date:today(),time:now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})});closeModal();if(save())toast('Приём пищи сохранён')}
 function addWeight(){const n=Number(val('fWeight'));if(!Number.isFinite(n)||n<20||n>400)return toast('Проверь значение веса');db.health=db.health||{heightCm:185,weightKg:70,meals:[],weightLogs:[]};db.health.weightLogs=db.health.weightLogs||[];db.health.weightKg=n;db.health.weightLogs.unshift({id:id(),weightKg:n,date:today(),note:val('fWeightNote')});closeModal();if(save())toast('Измерение сохранено')}
@@ -794,7 +792,7 @@ function deleteTransaction(tid){if(confirm('Удалить эту финансо
 function deleteMeal(mid){if(confirm('Удалить эту запись о питании?')){db.health.meals=db.health.meals.filter(m=>m.id!==mid);save()}}
 function deleteWeight(wid){const logs=db.health.weightLogs||[],index=logs.findIndex(w=>w.id===wid);if(index<0)return;if(confirm('Удалить это измерение?')){const removed=logs[index];db.health.weightLogs=logs.filter(w=>w.id!==wid);if(index===0&&Number(db.health.weightKg)===Number(removed.weightKg)&&db.health.weightLogs.length)db.health.weightKg=Number(db.health.weightLogs[0].weightKg);save()}}
 function exportData(){
- const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+ const blob=new Blob([storageError?savedRaw:JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');
  link.href=url;link.download='level-backup-'+today()+'.json';document.body.appendChild(link);link.click();link.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1500);toast('Резервная копия подготовлена');
 }
@@ -814,6 +812,8 @@ function importData(e){
   try{
    const source=JSON.parse(reader.result);
    if(!source||typeof source!=='object'||Array.isArray(source)||!Array.isArray(source.tasks)||!Array.isArray(source.goals))throw new Error('invalid backup');
+   if(savedRaw!==null&&!confirm('Заменить текущие данные резервной копией?'))return;
+   normalizeCloudPayload(source);
    const healthSource=source.health&&typeof source.health==='object'&&!Array.isArray(source.health)?source.health:{};
    const importedTasks=normalizeImportedRecords(source.tasks).map(task=>({...task,done:!!task.done,rewarded:!!(task.rewarded||task.done)}));
    const importedGoals=normalizeImportedRecords(source.goals).map(goal=>({...goal,progress:Number.isFinite(Number(goal.progress))?Math.max(0,Math.min(100,Number(goal.progress))):0,milestones:normalizeImportedRecords(goal.milestones).map(m=>({...m,done:!!m.done}))}));
@@ -823,7 +823,7 @@ function importData(e){
    importedHealth.meals=normalizeImportedRecords(healthSource.meals);
    importedHealth.weightLogs=normalizeImportedRecords(healthSource.weightLogs);
    const importedProofs=normalizeImportedRecords(source.proofs).map(p=>({...p,status:p.status==='pending'?'pending':'approved',direction:p.direction==='lower'?'lower':'higher',value:Number.isFinite(Number(p.value))?Number(p.value):0,xp:Number.isFinite(Number(p.xp))?Math.max(0,Number(p.xp)):0}));
-   const importedXP=source.activityXP===undefined?importedTasks.filter(task=>task.done).length*10:Number(source.activityXP);
+   const importedXP=Number(source.activityXP??legacyXP(importedTasks));
    db={
     ...fresh(),...source,
     tasks:importedTasks,
@@ -881,15 +881,29 @@ function showSyncState(signedIn){
 function showSyncConflict(row){syncConflictData=row;const el=document.getElementById('syncConflict');if(el)el.style.display='block';setSyncStatus('Нужен выбор версии: локальная и облачная копии отличаются.')}
 function hideSyncConflict(){syncConflictData=null;const el=document.getElementById('syncConflict');if(el)el.style.display='none'}
 function scheduleCloudSync(){if(!syncUser||!supabaseClient||authSetupMode)return;if(syncTimer)clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(),900)}
+function legacyXP(tasks){
+ return tasks.reduce((xp,t)=>xp+((t.rewarded||t.done)&&!t.xpSuppressed?(t.boss?40:10):0),0);
+}
 function normalizeCloudPayload(payload){
- const base=fresh(),x=payload&&typeof payload==='object'?payload:{};
+ const base=fresh(),x=payload;
+ if(!x||typeof x!=='object'||Array.isArray(x))throw new Error('Некорректный снимок');
+ for(const key of ['tasks','goals','habits','projects','proofs','skills','transactions','achievements']){
+  if(key in x&&(!Array.isArray(x[key])||x[key].some(item=>!item||typeof item!=='object'||Array.isArray(item))))throw new Error('Некорректные записи');
+ }
+ for(const key of ['meals','weightLogs']){
+  const rows=x.health?.[key];
+  if(rows!==undefined&&(!Array.isArray(rows)||rows.some(row=>!row||typeof row!=='object'||Array.isArray(row))))throw new Error('Некорректные данные здоровья');
+ }
+ if(x.tasks?.some(t=>t.date!=null&&typeof t.date!=='string'))throw new Error('Некорректная дата квеста');
+ if(x.activityXP!=null&&(!Number.isFinite(Number(x.activityXP))||Number(x.activityXP)<0))throw new Error('Некорректный опыт');
+ if(x.goals?.some(g=>(g.milestones!=null&&(!Array.isArray(g.milestones)||g.milestones.some(m=>!m||typeof m!=='object')))||(g.daily&&(!Number.isInteger(g.daily.count)||!g.daily.quest))))throw new Error('Некорректная цель');
  return {...base,...x,
   tasks:Array.isArray(x.tasks)?x.tasks.map(t=>({...t,rewarded:!!(t.rewarded||t.done)})):[],
-  activityXP:x.activityXP??(Array.isArray(x.tasks)?x.tasks.filter(t=>t.done).length*10:0),
+  activityXP:Number(x.activityXP??legacyXP(x.tasks||[])),
   goals:Array.isArray(x.goals)?x.goals.map(g=>({...g,milestones:g.milestones||[]})):[],
   skills:Array.isArray(x.skills)?x.skills:[],projects:Array.isArray(x.projects)?x.projects:[],
   transactions:Array.isArray(x.transactions)?x.transactions:[],proofs:Array.isArray(x.proofs)?x.proofs.map(p=>({...p,status:p.status||'approved'})):[],
-  habits:Array.isArray(x.habits)?x.habits.map(h=>({...h,xpDates:earnedHabitDates(h)})):[],pauseDates:Array.isArray(x.pauseDates)?x.pauseDates:[],
+  habits:Array.isArray(x.habits)?x.habits.map(h=>({...h,logs:Array.isArray(h.logs)?h.logs:[],xpDates:earnedHabitDates(h)})):[],pauseDates:Array.isArray(x.pauseDates)?x.pauseDates:[],
   health:{...base.health,...(x.health||{}),meals:Array.isArray(x.health?.meals)?x.health.meals:[],weightLogs:Array.isArray(x.health?.weightLogs)?x.health.weightLogs:[]}
  }
 }
@@ -898,6 +912,7 @@ async function readCloudSnapshot(accountId=syncUser.id){
  if(error)throw error;return data;
 }
 async function uploadLocalSnapshot(remote,accountId){
+ if(storageError||staleSnapshot())throw new Error('Локальные данные изменились. Повтори синхронизацию.');
  const metaAtStart=readSyncMeta(),localRevision=metaAtStart.localRevision||0;
  const table=supabaseClient.from('level_snapshots');
  const snapshot={payload:JSON.parse(JSON.stringify(db)),schema_version:1};
@@ -915,23 +930,25 @@ async function uploadLocalSnapshot(remote,accountId){
   else setSyncStatus('Облачная копия изменилась. Проверь версии ещё раз.');
   return;
  }
- const latestMeta=readSyncMeta(),changedDuringUpload=(latestMeta.localRevision||0)>localRevision;
- writeSyncMeta({userId:accountId,localModifiedAt:latestMeta.localModifiedAt,localRevision:latestMeta.localRevision||localRevision,syncedLocalRevision:localRevision,dirty:changedDuringUpload,lastSyncedAt:data.updated_at,remoteUpdatedAt:data.updated_at});
+ const latestMeta=readSyncMeta(),changedDuringUpload=staleSnapshot()||db.levelRevision!==snapshot.payload.levelRevision||(latestMeta.localRevision||0)>localRevision;
+ writeSyncMeta({userId:accountId,localModifiedAt:latestMeta.localModifiedAt,localRevision:latestMeta.localRevision||localRevision,syncedLocalRevision:localRevision,syncedStamp:snapshot.payload.levelRevision,dirty:changedDuringUpload,lastSyncedAt:data.updated_at,remoteUpdatedAt:data.updated_at});
  hideSyncConflict();
  if(changedDuringUpload){setSyncStatus('Есть новые изменения. Отправляю их следом…');scheduleCloudSync()}
  else setSyncStatus('Синхронизировано · '+new Date(data.updated_at).toLocaleString('ru-RU'));
 }
 function downloadCloudSnapshot(row){
- if(!row||!row.payload)throw new Error('В облаке нет корректного снимка LEVEL');
+ if(!Array.isArray(row?.payload?.tasks)||!Array.isArray(row?.payload?.goals))throw new Error('В облаке нет корректного снимка LEVEL');
  const next=normalizeCloudPayload(row.payload);
  refreshAchievements(next);
- localStorage.setItem(KEY,JSON.stringify(next));db=next;resetRewardBaseline();render();
+ persist(next);db=next;resetRewardBaseline();render();
  const meta=readSyncMeta(),revision=meta.localRevision||0;
- writeSyncMeta({userId:syncUser.id,localModifiedAt:row.updated_at,localRevision:revision,syncedLocalRevision:revision,dirty:false,lastSyncedAt:row.updated_at,remoteUpdatedAt:row.updated_at});
+ writeSyncMeta({userId:syncUser.id,localModifiedAt:row.updated_at,localRevision:revision,syncedLocalRevision:revision,syncedStamp:next.levelRevision,dirty:false,lastSyncedAt:row.updated_at,remoteUpdatedAt:row.updated_at});
  hideSyncConflict();setSyncStatus('Загружена актуальная облачная версия · '+new Date(row.updated_at).toLocaleString('ru-RU'));
 }
 async function syncNow(){
- if(!syncUser||!supabaseClient||authSetupMode)return;
+ if(!syncUser||!supabaseClient||authSetupMode||storageError)return;
+ if(staleSnapshot())reloadSnapshot();
+ if(storageError)return;
  if(syncBusy){syncQueued=true;return}
  if(syncConflictData){setSyncStatus('Сначала выбери, какую версию данных оставить.');return}
  if(!navigator.onLine){setSyncStatus('Нет интернета. Данные сохранены на устройстве и отправятся позже.');return}
@@ -939,13 +956,18 @@ async function syncNow(){
  try{
   setSyncStatus('Проверяю версии данных…');
   const accountId=syncUser.id,row=await readCloudSnapshot(accountId),meta=readSyncMeta();
+  if(staleSnapshot()){syncQueued=true;return}
   if(syncUser?.id!==accountId)return;
   if(!row){
+   if(meta.userId&&meta.userId!==accountId&&savedRaw!==null){
+    setSyncStatus('Эти данные связаны с другим аккаунтом. Отправка остановлена. Войди в прежний аккаунт или используй отдельный профиль браузера.');
+    return;
+   }
    await uploadLocalSnapshot(null,accountId);
   }else if(meta.userId!==syncUser.id||!meta.remoteUpdatedAt){
-   if(!HAD_LOCAL_DATA_AT_BOOT&&!userEditedSinceBoot)downloadCloudSnapshot(row);else showSyncConflict(row);
+   if(!HAD_LOCAL_DATA_AT_BOOT&&!userEditedSinceBoot&&savedRaw===null)downloadCloudSnapshot(row);else showSyncConflict(row);
   }else{
-   const localChanged=meta.dirty===true||(meta.localRevision||0)>(meta.syncedLocalRevision||0);
+   const localChanged=db.levelRevision!==meta.syncedStamp||meta.dirty===true||(meta.localRevision||0)>(meta.syncedLocalRevision||0);
    const remoteChanged=row.updated_at!==meta.remoteUpdatedAt;
    if(localChanged&&remoteChanged)showSyncConflict(row);
    else if(remoteChanged){
@@ -966,13 +988,13 @@ async function syncNow(){
 }
 async function resolveSyncConflict(choice){
  if(!syncConflictData||!syncUser||syncBusy||!navigator.onLine)return;
- const accountId=syncUser.id,reviewed=syncConflictData,revision=readSyncMeta().localRevision;
+ const accountId=syncUser.id,reviewed=syncConflictData,revision=readSyncMeta().localRevision,stamp=db.levelRevision;
  syncBusy=true;
  try{
   const latest=await readCloudSnapshot(accountId);
   if(syncUser?.id!==accountId)return;
   if(!latest){hideSyncConflict();setSyncStatus('Облачная копия удалена. Запусти синхронизацию ещё раз.');return}
-  if(latest.updated_at!==reviewed.updated_at||readSyncMeta().localRevision!==revision){
+  if(latest.updated_at!==reviewed.updated_at||readSyncMeta().localRevision!==revision||db.levelRevision!==stamp||staleSnapshot()){
    showSyncConflict(latest);setSyncStatus('Одна из копий изменилась. Подтверди выбор ещё раз.');return;
   }
   if(choice==='cloud')downloadCloudSnapshot(latest);
@@ -1055,6 +1077,7 @@ async function signOutSync(){
 }
 async function initSyncForUser(user){
  if(!user||!supabaseClient)return;
+ if(syncUser?.id!==user.id)hideSyncConflict();
  syncUser=user;showSyncState(true);
  if(authSetupMode){
   setSyncStatus('Email подтверждён. Создай пароль ниже. Облачная синхронизация пока не запускается, поэтому локальные данные не будут перезаписаны.');
@@ -1078,36 +1101,51 @@ function initCloudSync(){
   else setSyncStatus('Ожидает подключения. Данные пока хранятся локально.');
  });
  }
-window.addEventListener('online',()=>{
+let syncLoading=false;
+function loadSyncLibrary(){
+ if(supabaseClient||syncLoading||storageError||!navigator.onLine)return;
+ syncLoading=true;
+ const lib=document.createElement('script');
+ lib.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0';
+ lib.onload=()=>{syncLoading=false;initCloudSync()};
+ lib.onerror=()=>{syncLoading=false;setSyncStatus('Облако недоступно. Локальные данные сохраняются. Открой настройки ещё раз, чтобы повторить.')};
+ document.head.append(lib);
+}
+function connectIfNeeded(){
  if(supabaseClient){if(syncUser)syncNow();return}
- const source=document.getElementById('supabaseLibrary');
- const retry=document.createElement('script');
- retry.src=source.src;retry.onload=()=>{if(!supabaseClient)initCloudSync();retry.remove()};
- retry.onerror=()=>retry.remove();
- document.head.append(retry);
+ if(storageError)return;
+ let session=false;
+ try{session=!!localStorage.getItem('sb-'+new URL(SUPABASE_URL).hostname.split('.')[0]+'-auth-token')}catch{}
+ if(authSetupMode||session||readSyncMeta().userId||document.querySelector('#page-settings.active'))loadSyncLibrary();
+}
+window.addEventListener('online',()=>{Journey.notice();connectIfNeeded()});
+window.addEventListener('offline',Journey.notice);
+window.addEventListener('storage',event=>{
+ if((event.key===KEY||event.key===null)&&staleSnapshot())reloadSnapshot();
 });
 
-seedStarter();
-const achievementCount=db.achievements?.length||0;
-refreshAchievements();
-if(db.achievements.length>achievementCount)save({silent:true});
-resetRewardBaseline();ensureDailyTasks();renderSoundPreference();
-let lastDayCheck='';
+let lastDayCheck=today();
 function refreshDay(){
- const date=today(),check=date+':'+(new Date().getHours()>=6);
- if(check===lastDayCheck)return;
- lastDayCheck=check;ensureDailyTasks();render();
+ if(staleSnapshot())reloadSnapshot();
+ const date=today();
+ if(date===lastDayCheck)return;
+ lastDayCheck=date;render();
 }
 window.addEventListener('pageshow',refreshDay);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay()});
-setInterval(()=>{if(!document.hidden)refreshDay()},30000);
-initCloudSync();document.getElementById('today').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});render();
+setInterval(()=>{if(!document.hidden)refreshDay()},15000);
+refreshAchievements();
+resetRewardBaseline();
+Journey.init();
+renderSoundPreference();
+render();
+if(authSetupMode)showPage('settings');
+connectIfNeeded();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
- window.addEventListener('load',async()=>{
-  try{
-   const registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
-   if(registration.active)await registration.update();
-  }catch(error){console.warn('LEVEL update check failed',error)}
- });
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
+  .then(registration=>registration.active&&registration.update())
+  .catch(()=>console.warn('LEVEL: проверка обновлений недоступна'));
 }
-</script><script src="./level-advanced.js"></script><script src="./level-autopilot.js"></script></body></html>
+</script>
+<script src="./level-advanced.js"></script>
+</body></html>

@@ -88,7 +88,7 @@ async function deleteLocalEvidenceFile(fileId){try{const dbx=await openEvidenceD
 function deleteAdvancedRecord(key,rid){if(!confirm('Удалить эту запись?'))return;const old=arr(key).find(x=>x.id===rid);if(key==='evidence'&&old?.fileId)deleteLocalEvidenceFile(old.fileId);db[key]=arr(key).filter(x=>x.id!==rid);save()}
 function renderAdvisor(){
  const el=$('axAdvisor');if(!el)return;
- const active=db.projects.filter(p=>!p.done),overdue=db.tasks.filter(t=>!t.done&&!t.replaced&&t.date<today()),recent=db.tasks.filter(t=>t.done&&t.date>=daysAgo(7)),proofs=db.proofs.filter(p=>p.status==='approved'),weak=db.skills.filter(s=>!proofs.some(p=>p.skill===s.id)),staleSkills=db.skills.filter(s=>{const latest=proofs.filter(p=>p.skill===s.id).map(p=>p.date).sort().pop();return latest&&latest<daysAgo(30)}),ideas=db.opportunities.filter(o=>o.status==='new').sort((a,b)=>b.score-a.score);
+ const active=db.projects.filter(p=>!p.done),overdue=db.tasks.filter(t=>t.source!=='daily'&&!t.done&&!t.replaced&&t.date<today()),recent=db.tasks.filter(t=>t.done&&t.date>=daysAgo(7)),proofs=db.proofs.filter(p=>p.status==='approved'),weak=db.skills.filter(s=>!proofs.some(p=>p.skill===s.id)),staleSkills=db.skills.filter(s=>{const latest=proofs.filter(p=>p.skill===s.id).map(p=>p.date).sort().pop();return latest&&latest<daysAgo(30)}),ideas=db.opportunities.filter(o=>o.status==='new').sort((a,b)=>b.score-a.score);
  const suggestions=[];
  if(overdue.length)suggestions.push('Разобрать '+overdue.length+' просроченных квестов: перенести, заменить с обоснованием или удалить устаревшие.');
  const stalled=active.filter(p=>!p.nextStep);if(stalled.length)suggestions.push('У проекта «'+stalled[0].title+'» не задан следующий шаг. Определи одно действие, которое можно выполнить за 30–60 минут.');
@@ -126,7 +126,7 @@ function renderStrategy(){
  const allTasks=db.tasks.filter(t=>t.done&&!t.replaced),titles={};allTasks.forEach(t=>{const k=t.date+'|'+norm(t.title);titles[k]=(titles[k]||0)+1});const dup=Object.values(titles).filter(n=>n>1).length,activity=Number(db.activityXP)||0,proofXp=db.proofs.filter(x=>x.status==='approved').length*20,without=allTasks.filter(t=>!t.proof&&!t.bossEvidence).length;
  $('axIntegrity').innerHTML='<div class="moneyrow"><span>XP активности</span><strong>'+activity+'</strong></div><div class="moneyrow"><span>Подтверждённые доказательства</span><strong>'+proofXp+' условных XP</strong></div><div class="moneyrow"><span>Завершённые задания без критерия доказательства</span><strong>'+without+'</strong></div><div class="moneyrow"><span>Повторяющиеся названия в один день</span><strong>'+dup+'</strong></div><p class="sub">Система отмечает потенциальное накручивание, но не удаляет заработанный опыт автоматически. Доказательство результата важнее количества кликов.</p>';
  const capacity=Number(db.plannerCapacity)||240,todayTasks=db.tasks.filter(t=>t.date===today()&&!t.done&&!t.replaced),minutes=todayTasks.reduce((a,t)=>a+parseDuration(t.duration),0),sorted=todayTasks.slice().sort((a,b)=>priorityScore(b.priority)-priorityScore(a.priority));
- $('axPlanner').innerHTML='<div class="formgrid"><div><label>Доступное время сегодня, минут</label><input class="field" id="axCapacity" type="number" min="15" max="1440" value="'+capacity+'"></div><div><label>Оценочная нагрузка</label><div class="big">'+minutes+' мин.</div></div></div><button class="btn" onclick="savePlannerCapacity()">Сохранить доступное время</button><p class="sub">'+(minutes>capacity?'Перегрузка: перенеси низкоприоритетные задачи, не пытайся закрыть всё любой ценой.':'План укладывается в заданное время с учётом оценочной длительности.')+'</p><div>'+sorted.map(t=>'<div class="task"><span class="tag">'+safe(t.priority||'Обычный')+'</span><span>'+safe(t.title)+'</span><small>'+safe(t.duration||'20 мин')+'</small>'+(minutes>capacity&&priorityScore(t.priority)<2?'<button class="link" onclick="moveTaskTomorrow(\''+t.id+'\')">На завтра</button>':'')+'</div>').join('')+'</div>';
+ $('axPlanner').innerHTML='<div class="formgrid"><div><label>Доступное время сегодня, минут</label><input class="field" id="axCapacity" type="number" min="15" max="1440" value="'+capacity+'"></div><div><label>Оценочная нагрузка</label><div class="big">'+minutes+' мин.</div></div></div><button class="btn" onclick="savePlannerCapacity()">Сохранить доступное время</button><p class="sub">'+(minutes>capacity?'Перегрузка: перенеси низкоприоритетные задачи, не пытайся закрыть всё любой ценой.':'План укладывается в заданное время с учётом оценочной длительности.')+'</p><div>'+sorted.map(t=>'<div class="task"><span class="tag">'+safe(t.priority||'Обычный')+'</span><span>'+safe(t.title)+'</span><small>'+safe(t.duration||'20 мин')+'</small>'+(t.source!=='daily'&&minutes>capacity&&priorityScore(t.priority)<2?'<button class="link" onclick="moveTaskTomorrow(\''+t.id+'\')">На завтра</button>':'')+'</div>').join('')+'</div>';
  renderResultsCenter();
  const activeGoals=db.goals.filter(g=>g.progress>0&&g.progress<100),forecast=activeGoals.map(g=>{const h=Array.isArray(g.progressHistory)?g.progressHistory:[];if(h.length<2)return '<div class="task"><span>'+safe(g.title)+'</span><strong>Недостаточно истории</strong></div>';const first=h[0],last=h[h.length-1],elapsed=Math.max(1,Math.ceil((new Date(last.date)-new Date(first.date))/86400000)),pace=(Number(last.progress)-Number(first.progress))/elapsed,remaining=pace>0?Math.ceil((100-g.progress)/pace):null;return '<div class="task"><span>'+safe(g.title)+'</span><strong>'+(remaining===null?'Нет устойчивого темпа':'≈ '+remaining+' дн.')+'</strong></div>'});
  $('axForecast').innerHTML=(forecast.join('')||'<div class="empty">Для прогноза нужен прогресс и история изменения целей. Пока данных недостаточно.</div>')+'<p class="sub">Это линейная оценка по текущему проценту и времени с создания цели, а не обещание срока. При изменении темпа прогноз пересчитывается.</p>';
@@ -157,7 +157,7 @@ function renderResultsCenter(){
 function parseDuration(s){const text=String(s||'20').toLocaleLowerCase('ru-RU'),hours=text.match(/(\d+)\s*(?:час|ч(?:ас(?:а|ов)?)?)/),minutes=text.match(/(\d+)\s*(?:мин|м(?:ин)?)/);if(hours||minutes)return (hours?Number(hours[1])*60:0)+(minutes?Number(minutes[1]):0);const m=text.match(/(\d+)/);return m?Number(m[1]):20}
 function priorityScore(s){return s==='Главный результат'?3:s==='Высокий'?2:1}
 function savePlannerCapacity(){const n=Number(val('axCapacity'));if(!Number.isFinite(n)||n<15||n>1440)return toast('Укажи от 15 до 1440 минут');db.plannerCapacity=n;save()}
-function moveTaskTomorrow(tid){const t=db.tasks.find(x=>x.id===tid);if(!t)return;t.date=daysAgo(-1);save();toast('Задача перенесена на завтра')}
+function moveTaskTomorrow(tid){const t=db.tasks.find(x=>x.id===tid);if(!t||t.source==='daily'||t.rewarded)return;t.date=daysAgo(-1);save();toast('Задача перенесена на завтра')}
 function renderRanks(){
  const el=$('axRanks');if(!el)return;
  const names=['Начальный','Практик','Уверенный специалист','Эксперт','Мастерство подтверждено'];
@@ -173,24 +173,9 @@ function renderAll(){try{renderStrategyPage()}catch(e){console.error('LEVEL stra
 function install(){
  init();
  const oldRender=window.render;
- if(typeof oldRender==='function')window.render=function(){oldRender();renderAll()};
- const oldToggle=window.toggleTask;
- if(typeof oldToggle==='function')window.toggleTask=function(tid){
-  const t=db.tasks.find(x=>x.id===tid);if(!t||t.done)return oldToggle(tid);
-  const duplicate=db.tasks.some(x=>x.id!==tid&&x.done&&x.date===t.date&&norm(x.title)===norm(t.title)),hadReward=!!t.rewarded;
-  oldToggle(tid);
-  if(duplicate&&!hadReward&&t.done&&t.rewarded){
-   db.activityXP=Math.max(0,(Number(db.activityXP)||0)-(t.boss?40:10));
-   if(t.skillId&&t.skillXp){const sk=db.skills.find(x=>x.id===t.skillId);if(sk)sk.xp=Math.max(0,(Number(sk.xp)||0)-Number(t.skillXp))}
-   t.xpSuppressed=true;save();toast('Повтор того же задания учтён, но без повторной награды XP.');
-  }
- };
- const oldStep=window.toggleMilestone;
- if(typeof oldStep==='function')window.toggleMilestone=function(gid,mid){const g=db.goals.find(x=>x.id===gid);if(!g)return oldStep(gid,mid);const before=Number(g.progress)||0;oldStep(gid,mid);recordGoalProgress(gid,before)};
+ if(typeof oldRender==='function')window.render=function(){init();oldRender();if($('page-strategy').classList.contains('active'))renderAll()};
  const oldGoalProgress=window.goalProgress;
  if(typeof oldGoalProgress==='function')window.goalProgress=function(gid){const g=db.goals.find(x=>x.id===gid),before=Number(g?.progress)||0;oldGoalProgress(gid);recordGoalProgress(gid,before)};
- const oldAddGoal=window.addGoal;
- if(typeof oldAddGoal==='function')window.addGoal=function(){oldAddGoal();const g=db.goals[db.goals.length-1];if(g&&!g.createdAt){g.createdAt=today();g.progressHistory=[{date:today(),progress:Number(g.progress)||0}];save()}};
  window.addEventListener('load',renderAll);
  renderAll();
 }

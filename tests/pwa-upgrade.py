@@ -3,11 +3,15 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
 from pathlib import Path
+import re
 from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+CACHE = re.search(r"level-shell-v\d+", (ROOT / "sw.js").read_text()).group()
+TITLE = "LEVEL — личная RPG"
+OLD_TITLE = "LEVEL — предыдущая версия"
 
 
 class FixtureHandler(SimpleHTTPRequestHandler):
@@ -16,8 +20,8 @@ class FixtureHandler(SimpleHTTPRequestHandler):
             worker = self.path.startswith("/sw.js")
             name = "sw.js" if worker else "index.html"
             source = (ROOT / name).read_text()
-            source = source.replace("level-shell-v40", "level-shell-fixture") if worker else source.replace(
-                "<h1>Сегодня</h1>", "<h1>Предыдущая версия</h1>"
+            source = source.replace(CACHE, "level-shell-fixture") if worker else source.replace(
+                f"<title>{TITLE}</title>", f"<title>{OLD_TITLE}</title>"
             )
             body = source.encode()
             self.send_response(200)
@@ -43,25 +47,35 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(FixtureHandler, directory=ROO
         context.route("https://cdn.jsdelivr.net/**", lambda route: route.abort())
         page = context.new_page()
         page.goto(url)
+        expect(page).to_have_title(OLD_TITLE)
         page.wait_for_function("navigator.serviceWorker.controller")
         page.evaluate("""async () => {
           await caches.open('unrelated-test-cache');
-          db.upgradeFixture = 'retained';
-          save();
+          const state = JSON.parse(localStorage.getItem('level-life-v1') || JSON.stringify(db));
+          state.upgradeFixture = 'retained';
+          localStorage.setItem('level-life-v1', JSON.stringify(state));
         }""")
         server.old = False
-        page.evaluate("(async () => { const registration = await navigator.serviceWorker.ready; await registration.update() })()")
-        page.wait_for_function("(async () => !!(await navigator.serviceWorker.getRegistration()).waiting)()")
-        expect(page.locator("#page-home h1")).to_have_text("Предыдущая версия")
+        page.evaluate("""async () => {
+          window.fixtureRegistration = await navigator.serviceWorker.ready;
+          await window.fixtureRegistration.update();
+        }""")
+        page.wait_for_function("window.fixtureRegistration.waiting?.state === 'installed'")
+        expect(page).to_have_title(OLD_TITLE)
         page.close()
         updated = context.new_page()
         updated.goto(url)
-        expect(updated.locator("#page-home h1")).to_have_text("Сегодня")
+        expect(updated).to_have_title(TITLE)
         assert updated.evaluate("db.upgradeFixture") == "retained"
         keys = updated.evaluate("caches.keys()")
-        assert "level-shell-fixture" not in keys and "level-shell-v40" in keys
+        assert "level-shell-fixture" not in keys and CACHE in keys
         assert "unrelated-test-cache" in keys
         assert updated.evaluate("performance.getEntriesByType('navigation')[0].type") == "navigate"
+        context.set_offline(True)
+        updated.reload()
+        expect(updated).to_have_title(TITLE)
+        assert updated.evaluate("db.upgradeFixture") == "retained"
+        assert updated.evaluate("JSON.parse(localStorage.getItem('level-life-v1')).upgradeFixture") == "retained"
         browser.close()
     server.shutdown()
 print("PWA replacement, cache isolation and data retention passed")
