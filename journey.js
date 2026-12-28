@@ -20,9 +20,9 @@ const Journey = (() => {
     trash:'M3 6h18m-12 0V3h6v3m-9 0 1 15h10l1-15m-8 4v7m4-7v7',
   };
   const presets = [
-    {kind:'power', label:'Сила', title:'Стать сильнее', quest:'Тренироваться 15 минут', count:14},
-    {kind:'mind', label:'Интеллект', title:'Прочитать книгу', quest:'Прочитать 10 страниц', count:21},
-    {kind:'health', label:'Здоровье', title:'Наладить сон', quest:'Лечь спать до 23:00', count:7},
+    {kind:'power',label:'Подработка',title:'Заработать первые деньги',quest:'Найди реальный заказ и подготовь предложение.',count:4},
+    {kind:'mind',label:'Английский',title:'Заговорить на английском',quest:'От знакомства до короткого диалога.',count:4},
+    {kind:'health',label:'Чтение',title:'Прочитать книгу',quest:'Читай короткими отрезками и запоминай главное.',count:4}
   ];
   const icon = key => `<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="${paths[key]}"/></svg>`;
   const item = name => `<i class="sprite ${name}" aria-hidden="true"></i>`;
@@ -49,6 +49,9 @@ const Journey = (() => {
       if(action==='finish'){
         button.disabled=true;
         Promise.resolve(toggleTask(ref)).finally(()=>{button.disabled=false});
+      }
+      if(action==='simplify'||action==='normal'){
+        withLatest(()=>{if(Daily.feedback(db,ref,today(),action==='simplify'?'hard':'normal'))save({silent:true})});
       }
       if(action==='replace')requestTaskReplacement(ref);
       if(action==='remove')deleteItem('tasks',ref);
@@ -85,53 +88,61 @@ const Journey = (() => {
 
   function newGoal(model={}){
     if(storageError)return toast(storageError);
-    modal('Новая цель',`<form id="goalForm" novalidate>
+    modal('Твоя цель',`<form id="goalForm" novalidate>
+      <p class="sub">Назови результат. LEVEL подберёт первый шаг и покажет, как его выполнить.</p>
       <label for="goalTitle">Чего хочешь достичь?</label>
-      <input class="field" id="goalTitle" maxlength="90" required placeholder="Например, пробежать 5 км" value="${esc(model.title)}">
-      <label for="goalQuest">Ежедневный квест</label>
-      <input class="field" id="goalQuest" maxlength="120" required placeholder="Бегать 15 минут" value="${esc(model.quest)}">
-      <label for="goalCount">Сколько раз выполнить квест?</label>
-      <div class="count-picker">
-        ${[7,14,30].map(n=>`<button type="button" class="btn" data-count="${n}">${n}</button>`).join('')}
-        <input id="goalCount" class="field" inputmode="numeric" min="1" max="365" type="number" placeholder="Своё" aria-label="Своё число выполнений">
-      </div>
-      <div class="goal-hint">${item('crystal')}<span>+10 XP за выполнение. Один шаг в день.<br>Пропуск не обнуляет прогресс цели.</span></div>
+      <input class="field" id="goalTitle" maxlength="90" required placeholder="Например, заговорить на английском" value="${esc(model.title)}">
       <p class="form-error" id="goalError" role="alert"></p>
-      <button class="btn primary wide" type="submit">Создать цель ${icon('arrow')}</button>
+      <button class="btn primary wide" type="submit">Подобрать маршрут</button>
     </form>`);
-    const count=$('goalCount'),form=$('goalForm'),error=$('goalError');
-    const options=[...form.querySelectorAll('[data-count]')];
-    let choice;
-    function selectCount(value){
-      choice=value;
-      options.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.count===value)));
-      count.classList.toggle('custom-count', !choice && !!count.value);
-      error.textContent='';
-    }
-    const initial=String(model.count||7);
-    if(!options.some(b=>b.dataset.count===initial))count.value=initial;
-    selectCount(count.value?'':initial);
-    options.forEach(b=>b.onclick=()=>{count.value='';selectCount(b.dataset.count)});
-    form.oninput=event=>{
-      error.textContent='';
-      if(event.target===count)selectCount('');
-    };
-    form.onsubmit=event=>{
-      event.preventDefault();
-      const submit=form.querySelector('[type=submit]');
-      if(submit.disabled)return;
-      submit.disabled=true;
-      const input={title:val('goalTitle'),quest:val('goalQuest'),count:choice||count.value,kind:model.kind||'custom'};
-      withLatest(()=>{
-        try{Daily.create(db,input,today(),id)}
-        catch(e){error.textContent=e.message;submit.disabled=false;return}
-        if(save()){
-          closeModal();
-          showPage('home');
-        }else submit.disabled=false;
-      });
+    $('goalForm').onsubmit=e=>{
+      e.preventDefault();
+      const title=val('goalTitle').trim(),err=$('goalError');
+      if(!/[\p{L}\p{N}]/u.test(title)){err.textContent='Введи название цели.';return}
+      if(db.goals.some(g=>g.title?.trim().toLocaleLowerCase()===title.toLocaleLowerCase())){err.textContent='Цель с таким названием уже есть.';return}
+      guideForm(title,model.kind||'custom');
     };
     if(!model.title)$('goalTitle').focus();
+  }
+  function guideForm(title,kind){
+    const detected=Coach.detect(title);
+    modal('Подберём маршрут',`<form id="guideForm">
+      <p class="guide-target">${esc(title)}</p>
+      <label for="guideTrack">${detected?'Подходит такое направление?':'Какой маршрут ближе к твоей цели?'}</label>
+      <select class="field" id="guideTrack" required>
+        ${!detected?'<option value="" selected disabled>Выбрать подход</option>':''}
+        ${Coach.options.map(o=>`<option value="${o.id}" ${o.id===detected?'selected':''}>${esc(o.label)}</option>`).join('')}
+      </select>
+      <p class="guide-note">${detected?'Это старт на четыре шага, не обещание достичь всей цели за четыре дня.':'Для этой цели нет точного сценария. Можно выбрать близкий маршрут или «Другой навык» для практики по образцу.'}</p>
+      <div class="guide-choices"><label>Сколько есть времени?<select class="field" id="guideTime"><option value="5">5 минут</option><option value="10" selected>10 минут</option><option value="20">20 минут</option></select></label>
+      <label>Твой опыт<select class="field" id="guideLevel"><option value="new">Начинаю с нуля</option><option value="practiced">Уже пробовал</option></select></label></div>
+      <p class="form-error" id="guideError" role="alert"></p>
+      <button class="btn primary wide" type="submit">Получить первый квест</button>
+      <button class="btn wide" type="button" id="changeGoal">Изменить цель</button>
+    </form>`);
+    $('changeGoal').onclick=()=>newGoal({title,kind});
+    $('guideForm').onsubmit=e=>{
+      e.preventDefault();
+      const form=$('guideForm'),submit=form.querySelector('[type=submit]');if(submit.disabled)return;
+      const fields={title,kind,track:val('guideTrack'),minutes:val('guideTime'),experience:val('guideLevel')};
+      submit.disabled=true;
+      withLatest(()=>{
+        try{Daily.createGuided(db,fields,today(),id)}
+        catch(err){$('guideError').textContent=err.message;submit.disabled=false;return}
+        if(save()){closeModal();showPage('home')}else submit.disabled=false;
+      });
+    };
+  }
+  function guideDetails(task){
+    const q=task?.guide;if(!q||!Array.isArray(q.steps))return '';
+    return `<div class="coach-detail"><p class="coach-eyebrow">Шаг ${Number(q.step)+1} из 4 · до ${Number(q.minutes)} мин${q.easy?' · короткая версия':''}</p>
+      <ol class="coach-steps">${q.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+      <p class="coach-done"><b>Готово, когда:</b> ${esc(q.proof)}</p><p class="coach-tools"><b>Понадобится:</b> ${esc(q.tools)}</p></div>`;
+  }
+  function coachRoute(goal,task){
+    if(!goal.daily.coach)return '';
+    const stages=Coach.stages(goal.daily.coach.track);
+    return `<details class="coach-route"><summary>Маршрут на четыре шага</summary><ol>${stages.map((s,i)=>`<li${task?.guide?.step===i?' class="current"':''}>${esc(s)}</li>`).join('')}</ol><small>Стартовый маршрут работает на устройстве без ИИ и отправки цели в сеть.</small></details>`;
   }
 
   function templates(){
@@ -148,7 +159,7 @@ const Journey = (() => {
   function welcome(){
     return `<div class="title-row welcome">
       <div><h1>Выбери первую цель</h1>
-      <p>Начни с готовой цели или создай свою. Каждый день тебя ждёт квест.</p></div>
+      <p>Скажи, чего хочешь достичь. Получи маршрут и понятный первый шаг на сегодня.</p></div>
       <button class="btn primary" onclick="Journey.newGoal()">${icon('plus')}Создать цель</button>
     </div>${templates()}`;
   }
@@ -163,18 +174,22 @@ const Journey = (() => {
 
   function focusCards(goal,task){
     const done=task?.done,finished=percent(goal)===100;
-    const label=finished?'Цель достигнута':done?'Квест выполнен':'Квест дня';
+    const label=finished?(goal.daily.coach?'Стартовый маршрут пройден':'Цель достигнута'):done?'Квест выполнен':'Квест дня';
     const reward=task && !task.xpSuppressed && (done || !Daily.duplicate(db,task));
     return `<div class="focus-grid">
       <article class="focus-quest panel ${done||finished?'cleared':''}">
         <div class="card-header">${icon(done||finished?'tick':'swords')}${label}
           ${reward?`<span class="xp-loot">${item('crystal')}+10 XP</span>`:''}
         </div>
-        <div class="focus-body">${item(finished?'cup':kind(goal))}<h2>${esc(goal.daily.quest)}</h2></div>
+        <div class="focus-body">${item(finished?'cup':kind(goal))}<h2>${esc(task?.title || (finished&&goal.daily.coach?goal.title:goal.daily.quest))}</h2></div>
+        ${!done&&!finished?guideDetails(task):''}
         ${finished?`<button class="btn primary wide" onclick="Journey.newGoal()">${icon('plus')}Новая цель</button>`:
           done?`<div class="tomorrow">${icon('clock')}Следующий квест откроется завтра</div>`:
           task?`<button class="btn primary wide" data-action="finish" data-ref="${esc(task.id)}">${icon('tick')}Выполнить квест</button>`:
           '<p class="sub">Первый квест появится в день начала цели.</p>'}
+        ${task?.guide&&!finished?(!done?
+          `<button class="link guide-action" data-action="${task.guide.easy?'normal':'simplify'}" data-ref="${esc(task.id)}">${task.guide.easy?'Вернуть полную версию':'Сделать проще'}</button>`:
+          `<div class="guide-feedback">Завтра: ${task.feedback==='hard'?'короткая версия':'обычный шаг'}. <button class="link" data-action="${task.feedback==='hard'?'normal':'simplify'}" data-ref="${esc(task.id)}">${task.feedback==='hard'?'Оставить обычный шаг':'Было сложно'}</button></div>`):''}
       </article>
       <article class="focus-goal panel">
         <div class="card-header">${icon('target')}Моя цель
@@ -182,7 +197,8 @@ const Journey = (() => {
         </div>
         <h2>${esc(goal.title)}</h2>
         ${goalStats(goal)}
-        <p>${finished?'Все шаги выполнены.':done?'Сегодняшний шаг засчитан.':'Выполни квест, чтобы продвинуться на один шаг.'}</p>
+        ${coachRoute(goal,task)}
+        <p>${finished?(goal.daily.coach?'Четыре шага позади. Это прогресс по маршруту, а не оценка всей цели.':'Все шаги выполнены.'):done?'Сегодняшний шаг засчитан.':'Выполни квест, чтобы продвинуться на один шаг.'}</p>
       </article>
     </div>`;
   }
@@ -199,6 +215,7 @@ const Journey = (() => {
       <div class="tasktext">
         <strong>${esc(t.title)}</strong>
         <div class="quest-meta">${[t.time,goal?.title,t.duration,note].filter(Boolean).map(esc).join(' · ')}</div>
+        ${t.guide?`<details class="coach-route"><summary>Как выполнить</summary>${guideDetails(t)}</details>`:''}
         ${t.proof?`<div class="quest-meta">${esc(t.proof)}</div>`:''}
         ${more? `<button class="link" data-action="replace" data-ref="${esc(t.id)}">Заменить квест</button>`:''}
       </div>
@@ -230,9 +247,9 @@ const Journey = (() => {
     $('goalCards').innerHTML=goals.length?`<div class="cards">${goals.map(goal=>{
       if(!goal.daily)return goalCardHtml(goal);
       return `<article class="panel goal-summary">
-        <div>${item(percent(goal)===100?'cup':kind(goal))}<div><h2>${esc(goal.title)}</h2><p>${esc(goal.daily.quest)}</p></div></div>
+        <div>${item(percent(goal)===100?'cup':kind(goal))}<div><h2>${esc(goal.title)}</h2><p>${goal.daily.coach?'Стартовый маршрут · 4 шага':esc(goal.daily.quest)}</p></div></div>
         ${goalStats(goal)}
-        <button class="btn wide" data-action="focus" data-ref="${esc(goal.id)}">${percent(goal)===100?'Цель достигнута':'К квесту дня'} ${icon('arrow')}</button>
+        <button class="btn wide" data-action="focus" data-ref="${esc(goal.id)}">${percent(goal)===100?(goal.daily.coach?'Маршрут пройден':'Цель достигнута'):'К квесту дня'} ${icon('arrow')}</button>
       </article>`;
     }).join('')}</div>`:`<p>Пока нет целей. Выбери пример или создай свою.</p>${templates()}`;
   }

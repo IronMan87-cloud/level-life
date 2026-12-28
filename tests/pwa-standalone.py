@@ -173,14 +173,14 @@ def test(args, url, base, output):
             home.get_by_role("button", name="Создать цель").click()
             dialog = page.get_by_role("dialog")
             dialog.locator("#goalTitle").fill("Прочитать две главы")
-            dialog.locator("#goalQuest").fill("Прочитать главу")
-            dialog.locator("#goalCount").fill("2")
-            dialog.get_by_role("button", name="Создать цель").click()
+            dialog.get_by_role("button", name="Подобрать маршрут").click()
+            expect(dialog.locator("#guideTrack")).to_have_value("reading")
+            dialog.get_by_role("button", name="Получить первый квест").click()
             finish = home.get_by_role("button", name="Выполнить квест")
             expect(finish).to_be_visible()
             screenshot(page, output / "quest.png")
             finish.click()
-            expect(home.locator(".goal-stats")).to_contain_text("50%")
+            expect(home.locator(".goal-stats")).to_contain_text("25%")
             expect(home.locator("#dayXP")).to_have_text("10")
             expect(finish).to_have_count(0)
             result["completed"] = summary(page)
@@ -198,12 +198,12 @@ def test(args, url, base, output):
             tab = ctx.pages[0]
             page = launch(ctx, tab, manifest, viewport)
             expect(page.locator("#deviceNotice")).to_contain_text("Без сети")
-            expect(page.locator("#page-home .goal-stats")).to_contain_text("50%")
+            expect(page.locator("#page-home .goal-stats")).to_contain_text("25%")
             expect(page.locator("#dayXP")).to_have_text("10")
             expect(page.get_by_role("button", name="Выполнить квест")).to_have_count(0)
             state = result["coldOfflineLaunch"] = summary(page)
             assert not state["online"] and state["workerStart"] > 0 and not state["overflow"]
-            assert state["goalProgress"] == 50 and state["totalXP"] == 10 and state["completed"] == 1
+            assert state["goalProgress"] == 25 and state["totalXP"] == 10 and state["completed"] == 1
             screenshot(page, output / "offline.png")
             screenshot(page, output / "offline-progress.png", bottom=True)
             state["modeIndicator"] = verify_mode(

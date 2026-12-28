@@ -53,14 +53,14 @@ with sync_playwright() as pw:
         home.get_by_role('button', name='Создать цель').tap()
         dialog = page.get_by_role('dialog')
         dialog.locator('#goalTitle').fill('Прочитать две главы')
-        dialog.locator('#goalQuest').fill('Прочитать главу')
-        dialog.locator('#goalCount').fill('2')
-        dialog.get_by_role('button', name='Создать цель').tap()
+        dialog.get_by_role('button', name='Подобрать маршрут').tap()
+        expect(dialog.locator('#guideTrack')).to_have_value('reading')
+        dialog.get_by_role('button', name='Получить первый квест').tap()
         finish = home.get_by_role('button', name='Выполнить квест')
         finish.tap()
 
         def verify():
-            expect(home.locator('.goal-stats')).to_contain_text('50%')
+            expect(home.locator('.goal-stats')).to_contain_text('25%')
             expect(home.locator('#dayXP')).to_have_text('10')
             expect(finish).to_have_count(0)
             assert page.evaluate("JSON.parse(localStorage.getItem('level-life-v1')).activityXP") == 10
@@ -96,7 +96,7 @@ with sync_playwright() as pw:
             new_page.locator('input[type=file]').set_input_files(backup)
             expect(new_page.locator('#toast')).to_contain_text('восстановлена')
             new_page.reload()
-            expect(new_page.locator('.goal-stats')).to_contain_text('50%')
+            expect(new_page.locator('.goal-stats')).to_contain_text('25%')
             expect(new_page.locator('#dayXP')).to_have_text('10')
         assert all(method == 'GET' and host in ('', parts.netloc) for method,host in requests), set(requests)
         assert not errors, errors

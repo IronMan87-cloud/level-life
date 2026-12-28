@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dest = resolve(process.argv[2] || 'dist');
 const read = path => readFile(join(root, path),'utf8');
-const texts = ['index.html','daily.js','journey.js','journey.css','level-advanced.js',
+const texts = ['index.html','coach.js','daily.js','journey.js','journey.css','level-advanced.js',
   'level-autopilot.js','level-mobile.css','sw.js','manifest.webmanifest','icon.svg'];
 const assets = ['apple-touch-icon.png','icon-192.png','icon-512.png','items.webp','valley.webp',
   ...['manrope','unbounded'].flatMap(font=>['LICENSE.txt','cyrillic.woff2','latin.woff2'].map(file=>font+'-'+file))];
@@ -26,7 +26,7 @@ for(const name of texts) {
     source = source.replace(/<!-- connected:start -->[\s\S]*?<!-- connected:end -->/g,'')
       .replace(/^\/\/ connected:start\n[\s\S]*?^\/\/ connected:end\n/gm,'')
       .replace('Синхронизация и резервные копии','Звук и резервные копии')
-      .replace('<h3>Хранение прогресса</h3>', '<h3>LEVEL 4.1 · Тестовая версия</h3><p class="sub">Данные хранятся только на этом устройстве. Синхронизация отключена.</p>')
+      .replace('<h3>Хранение прогресса</h3>', '<h3>LEVEL 4.2 · Тестовая версия</h3><p class="sub">Данные хранятся только на этом устройстве. Синхронизация отключена.</p>')
       .replace('<meta charset="utf-8">',`<meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">

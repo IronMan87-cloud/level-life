@@ -1,10 +1,10 @@
-const VERSION = 'level-shell-v42';
+const VERSION = 'level-shell-v43';
 const scope = self.registration.scope;
 const CACHE = VERSION + ':' + scope;
 const SHELL = [
  './', './index.html', './level-mobile.css', './level-advanced.js',
  './level-autopilot.js', './manifest.webmanifest', './icon.svg',
- './journey.js', './journey.css', './daily.js',
+ './journey.js', './journey.css', './daily.js', './coach.js',
  './assets/apple-touch-icon.png',
  './assets/icon-192.png',
  './assets/icon-512.png',

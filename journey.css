@@ -369,3 +369,19 @@ button:active:not(:disabled) {transform:scale(.985)}
   .reward-note.docked.show {transform:translateY(-50%)}
 }
 #heroName {min-width:0;overflow-wrap:anywhere}
+
+/* The guide is the working surface, not another setup checklist. */
+.guide-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:0 12px}
+.guide-choices label .field{display:block;width:100%;margin-top:7px}
+.guide-note,.coach-tools,.coach-route small,.guide-feedback{color:var(--muted);font-size:.9rem;line-height:1.55}
+.guide-target{font-weight:700;overflow-wrap:anywhere}
+.coach-detail,.coach-route,.guide-feedback{overflow-wrap:anywhere;line-height:1.5}
+.coach-eyebrow{font-size:.875rem;letter-spacing:.02em;color:#cfbcff;font-weight:650;margin:0}
+.coach-steps,.coach-route ol{padding-left:1.45rem;margin:10px 0}
+.coach-steps li+li,.coach-route li+li{margin-top:6px}
+.coach-steps li::marker,.coach-route .current{color:#d5c6ff}
+.coach-done{padding:10px 14px;border-left:3px solid #ad8dff;background:#a17bff12}
+.coach-detail{margin:0 0 16px}.coach-tools{margin:8px 0}
+.coach-route{margin-top:14px}.coach-route summary,.guide-action,.guide-feedback button{cursor:pointer}
+.guide-action,.guide-feedback{margin-top:10px;align-self:center}
+.guide-action{min-height:44px}.guide-feedback button{min-height:36px}
