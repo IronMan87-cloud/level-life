@@ -51,6 +51,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(FixtureHandler, directory=ROO
         page.wait_for_function("navigator.serviceWorker.controller")
         page.evaluate("""async () => {
           await caches.open('unrelated-test-cache');
+          await caches.open('level-shell-fixture:' + location.origin + '/another-app/');
           const state = JSON.parse(localStorage.getItem('level-life-v1') || JSON.stringify(db));
           state.upgradeFixture = 'retained';
           localStorage.setItem('level-life-v1', JSON.stringify(state));
@@ -68,11 +69,14 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(FixtureHandler, directory=ROO
         expect(updated).to_have_title(TITLE)
         assert updated.evaluate("db.upgradeFixture") == "retained"
         keys = updated.evaluate("caches.keys()")
-        assert "level-shell-fixture" not in keys and CACHE in keys
+        assert "level-shell-fixture:" + url not in keys and CACHE + ":" + url in keys
+        assert "level-shell-fixture:" + url + "another-app/" in keys
         assert "unrelated-test-cache" in keys
         assert updated.evaluate("performance.getEntriesByType('navigation')[0].type") == "navigate"
         context.set_offline(True)
         updated.reload()
+        expect(updated).to_have_title(TITLE)
+        updated.goto(url + 'index.html?from=homescreen')
         expect(updated).to_have_title(TITLE)
         assert updated.evaluate("db.upgradeFixture") == "retained"
         assert updated.evaluate("JSON.parse(localStorage.getItem('level-life-v1')).upgradeFixture") == "retained"

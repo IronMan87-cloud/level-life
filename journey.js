@@ -193,7 +193,7 @@ const Journey = (() => {
     const goal=db.goals.find(g=>g.id===t.goal);
     const note=t.replaced?'Заменён':missed?'Пропущен':t.xpSuppressed?'Повтор без XP':
       t.rewarded?'XP получен':Daily.duplicate(db,t,date)?'Повтор без XP':'+ '+(t.boss?40:10)+' XP';
-    const more=!daily&&!t.replaced&&!t.rewarded&&!t.replacementOf;
+    const more=typeof requestTaskReplacement==='function'&&!daily&&!t.replaced&&!t.rewarded&&!t.replacementOf;
     return `<div class="task quest-row">
       <button class="check ${t.done?'done':''}" aria-label="${esc(t.title)}" aria-pressed="${!!t.done}" ${disabled?'disabled':''} data-action="finish" data-ref="${esc(t.id)}">${t.done?icon('tick'):''}</button>
       <div class="tasktext">
